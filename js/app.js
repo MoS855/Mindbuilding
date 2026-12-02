@@ -1,14 +1,14 @@
 // Mindbuilding shell: screens, navigation, login and settings.
-import * as supa from './supa.js?v=5.0';
-import * as store from './store.js?v=5.0';
-import * as tracker from './tracker.js?v=5.0';
-import { TRAINERS, byId } from './registry.js?v=5.0';
-import { trailHTML, layoutTrails } from './trail.js?v=5.0';
-import * as insights from './insights.js?v=5.0';
-import { yearCalendarHTML, dayDetailHTML, weeklyBarsHTML, levelChartHTML, bindTips, hideTip } from './charts.js?v=5.0';
-import { fmtMinutes, fmtClock, fmtTime, fmtDate, esc, clamp, dayKey, parseDay, addDays } from './util.js?v=5.0';
+import * as supa from './supa.js?v=6.0';
+import * as store from './store.js?v=6.0';
+import * as tracker from './tracker.js?v=6.0';
+import { TRAINERS, byId } from './registry.js?v=6.0';
+import { trailHTML, layoutTrails } from './trail.js?v=6.0';
+import * as insights from './insights.js?v=6.0';
+import { yearCalendarHTML, dayDetailHTML, weeklyBarsHTML, levelChartHTML, bindTips, hideTip } from './charts.js?v=6.0';
+import { fmtMinutes, fmtClock, fmtTime, fmtDate, esc, clamp, dayKey, parseDay, addDays, deviceLabel } from './util.js?v=6.0';
 
-const VERSION = '5.0 · progress and timeline';
+const VERSION = '6.0';
 const app = document.getElementById('app');
 
 // ---------- icons (inline, stroke) ----------
@@ -89,6 +89,7 @@ function viewPath() {
     <div class="topline">
       <div class="brand">MINDBUILDING</div>
       <div style="display:flex;gap:8px;align-items:center">
+        ${navigator.onLine ? '' : '<span class="pill offline" title="Your training is saved on this device and uploads when you are back online">Offline</span>'}
         <span class="pill" title="Best streak ${st.best} days"><span style="color:var(--accent);display:flex">${I.flame}</span>${st.current} day${st.current === 1 ? '' : 's'}</span>
         <a class="icon-btn" href="#/settings" aria-label="Settings">${I.gear}</a>
       </div>
@@ -373,6 +374,22 @@ function viewTimeline(filter) {
   </main>${nav('timeline')}`;
 }
 
+// How to put the app on this device's home screen (hidden once it is installed).
+function installCard() {
+  const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (installed) return '';
+  const dev = deviceLabel();
+  const how = dev === 'iPhone' || dev === 'iPad'
+    ? 'In Safari, tap the <b>Share</b> button, then <b>Add to Home Screen</b>. Mindbuilding then opens full screen like an app, and works offline.'
+    : dev === 'Windows PC' || dev === 'Mac'
+      ? 'In Edge or Chrome, click the <b>install</b> icon at the right end of the address bar (or the ⋯ menu › <b>Apps</b> › <b>Install Mindbuilding</b>). It gets its own window and a Start-menu icon, and works offline.'
+      : 'Use your browser\'s menu › <b>Add to Home screen</b> or <b>Install app</b>.';
+  return `<section class="card" style="margin-top:12px">
+      <div class="eyebrow" style="margin-bottom:10px">Keep it one tap away</div>
+      <p class="note" style="margin:0">${how}</p>
+    </section>`;
+}
+
 function viewSettings() {
   const s = store.getSettings();
   const sy = store.syncState();
@@ -418,6 +435,8 @@ function viewSettings() {
       ${sy.pending ? `<div class="muted" style="font-size:12px;margin-top:6px">${sy.pending} change${sy.pending === 1 ? '' : 's'} waiting to upload</div>` : ''}
       <button class="btn btn-ghost btn-sm" style="margin-top:12px" data-action="sync" ${sy.running ? 'disabled' : ''}>Sync now</button>
     </section>
+
+    ${installCard()}
 
     <section class="card" style="margin-top:12px">
       <div class="eyebrow" style="margin-bottom:10px">Account</div>
@@ -650,7 +669,8 @@ store.onChange(() => {
 });
 supa.onAuthChange((u) => { if (!u) render(); });
 window.addEventListener('hashchange', render);
-window.addEventListener('online', () => store.scheduleSync(300));
+window.addEventListener('online', () => { store.scheduleSync(300); if (supa.getUser() && currentRoute().name !== 'play') render(); });
+window.addEventListener('offline', () => { if (supa.getUser() && currentRoute().name !== 'play') render(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && supa.getUser()) store.scheduleSync(300); });
 
 // ---------- start ----------
@@ -661,6 +681,6 @@ if (supa.getUser()) {
 }
 render();
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
+if ('serviceWorker' in navigator && window.isSecureContext) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }

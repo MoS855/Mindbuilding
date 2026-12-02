@@ -2,9 +2,9 @@
 // calendar, weekly totals against your goal, consistency, your pace towards
 // the summit, levels over time and milestones. Everything is worked out from
 // the sessions themselves, so it is the same on every device.
-import * as store from './store.js?v=5.0';
-import { TRAINERS, byId } from './registry.js?v=5.0';
-import { dayKey, addDays, parseDay, weekStartKey, fmtMinutes } from './util.js?v=5.0';
+import * as store from './store.js?v=6.0';
+import { TRAINERS, byId } from './registry.js?v=6.0';
+import { dayKey, addDays, parseDay, weekStartKey, fmtMinutes } from './util.js?v=6.0';
 
 const ascending = () => [...store.allSessions()].reverse();
 const minutes = (s) => (s.duration_sec || 0) / 60;

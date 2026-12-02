@@ -1,7 +1,7 @@
 // A small Supabase client: email/password auth and table reads/writes over
 // Supabase's REST API. No outside library, so the app has nothing to download.
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=5.0';
-import { readJSON, writeJSON } from './util.js?v=5.0';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=6.0';
+import { readJSON, writeJSON } from './util.js?v=6.0';
 
 const AUTH_KEY = 'mb.auth';
 const base = SUPABASE_URL.replace(/\/+$/, '');

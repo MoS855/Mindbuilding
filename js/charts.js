@@ -1,7 +1,7 @@
 // The charts on Progress, Timeline and the trainer pages. Plain HTML and SVG
 // strings in the Ascent style: one amber hue, thin marks, quiet gridlines.
 // Text is HTML (never stretched SVG text), so it stays sharp at any width.
-import { esc, fmtMinutes, parseDay } from './util.js?v=5.0';
+import { esc, fmtMinutes, parseDay } from './util.js?v=6.0';
 
 const shortDate = (day) => parseDay(day).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 const longDate = (day) => parseDay(day).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
