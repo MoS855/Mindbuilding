@@ -1,12 +1,12 @@
 // Mindbuilding shell: screens, navigation, login and settings.
-import * as supa from './supa.js?v=3.0';
-import * as store from './store.js?v=3.0';
-import * as tracker from './tracker.js?v=3.0';
-import { TRAINERS, byId } from './registry.js?v=3.0';
-import { trailHTML, layoutTrails } from './trail.js?v=3.0';
-import { fmtMinutes, fmtClock, fmtTime, fmtDate, esc, clamp, dayKey, parseDay } from './util.js?v=3.0';
+import * as supa from './supa.js?v=4.0';
+import * as store from './store.js?v=4.0';
+import * as tracker from './tracker.js?v=4.0';
+import { TRAINERS, byId } from './registry.js?v=4.0';
+import { trailHTML, layoutTrails } from './trail.js?v=4.0';
+import { fmtMinutes, fmtClock, fmtTime, fmtDate, esc, clamp, dayKey, parseDay } from './util.js?v=4.0';
 
-const VERSION = '3.0 · stage 3';
+const VERSION = '4.0 · all six trainers';
 const app = document.getElementById('app');
 
 // ---------- icons (inline, stroke) ----------
@@ -295,7 +295,8 @@ function viewCredits() {
       <p><b>aPOSNER</b> — by Gagafutzi, from the <a href="https://github.com/gagafutzi/mindbuild" target="_blank" rel="noopener">mindbuild</a> collection.</p>
       <p><b>Relational N-back</b> — by Gagafutzi, from the <a href="https://github.com/gagafutzi/mindbuild" target="_blank" rel="noopener">mindbuild</a> collection (<a href="https://gagafutzi.github.io/relationalNback---intuitive-progression/" target="_blank" rel="noopener">original</a>).</p>
       <p><b>Semantic LTMR</b> — by Turpenstein (<a href="https://posner.pages.dev/" target="_blank" rel="noopener">posner.pages.dev</a>).</p>
-      <p style="margin-bottom:0">More credits are added as each trainer joins the app.</p>
+      <p><b>Syllogimous</b> — Loosh Syllogimous from the <a href="https://github.com/gagafutzi/mindbuild" target="_blank" rel="noopener">mindbuild</a> collection, built on the original Syllogimous by 4skinSkywalker; licensed CC BY-NC 4.0 (non-commercial use with credit).</p>
+      <p style="margin-bottom:0">Every trainer keeps its original rules and scoring; only the look and the connection to Mindbuilding were added.</p>
     </div>
   </main>`;
 }

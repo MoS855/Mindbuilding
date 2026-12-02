@@ -1,6 +1,6 @@
 // The winding trail from base to summit used on the Path screen and on each
 // trainer's own climb. Positions are measured along the path after it is drawn.
-import { clamp, esc } from './util.js?v=3.0';
+import { clamp, esc } from './util.js?v=4.0';
 
 const D = 'M40 235 C 140 225, 260 200, 250 160 S 80 130, 110 90 S 290 60, 300 18';
 const NS = 'http://www.w3.org/2000/svg';

@@ -1,6 +1,6 @@
 // Offline support. The app's own files are fetched fresh when online and
 // served from this cache when offline. Supabase calls are never cached.
-const CACHE = 'mindbuilding-v7';
+const CACHE = 'mindbuilding-v8';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/config.js', 'js/supa.js', 'js/store.js', 'js/tracker.js', 'js/trail.js', 'js/registry.js', 'js/util.js', 'js/bridge.js',
@@ -44,6 +44,25 @@ const SHELL = [
   'trainers/relational-nback/mb-skin.css',
   'trainers/semantic-ltmr/index.html',
   'trainers/semantic-ltmr/ltmr.css',
+  'trainers/syllogimous/3rdpartylicenses.txt',
+  'trainers/syllogimous/434.996a5bb8d2cec0cd.js',
+  'trainers/syllogimous/android-chrome-192x192.png',
+  'trainers/syllogimous/android-chrome-512x512.png',
+  'trainers/syllogimous/apple-touch-icon.png',
+  'trainers/syllogimous/assets/favicon.svg',
+  'trainers/syllogimous/bootstrap-icons.70a9dee9e5ab72aa.woff',
+  'trainers/syllogimous/bootstrap-icons.bfa90bda92a84a6a.woff2',
+  'trainers/syllogimous/favicon-16x16.png',
+  'trainers/syllogimous/favicon-32x32.png',
+  'trainers/syllogimous/favicon.ico',
+  'trainers/syllogimous/index.html',
+  'trainers/syllogimous/main.da10d32713711c54.js',
+  'trainers/syllogimous/mb-skin.css',
+  'trainers/syllogimous/mb-syl.js',
+  'trainers/syllogimous/polyfills.c891cb492ff3f4a9.js',
+  'trainers/syllogimous/runtime.6f67abfc49a948ea.js',
+  'trainers/syllogimous/scripts.024f6df6a826190c.js',
+  'trainers/syllogimous/styles.5523976fb9b3fe34.css',
 ];
 
 self.addEventListener('install', (e) => {

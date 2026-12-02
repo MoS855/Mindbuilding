@@ -1,0 +1,25 @@
+/* Mindbuilding's look ("The Ascent") over Syllogimous. The colours, corners and
+   body font come from the Ascent theme (set once in mb-syl.js through the app's
+   own theme system); this file only adds the display face and tidies the frame. */
+h1, h2, h3, h4, .card-title, .nav-status__tier, .brand, .navbar-brand {
+  font-family: 'Space Grotesk', Inter, system-ui, sans-serif !important;
+  letter-spacing: .01em;
+}
+body { font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+button, .btn { touch-action: manipulation; }
+
+/* Ascent cards are plain slate: a faint amber light at the top instead of the
+   app's full accent sheen, and the hairline border used across Mindbuilding. */
+.playcard-body {
+  background-image: linear-gradient(180deg, rgba(232, 163, 61, .045) 0%, transparent 38%) !important;
+}
+.playcard.card { border-color: #262D38 !important; }
+
+/* On a phone the card fills the frame, so leave room under the two round
+   buttons (menu, full screen) that float in its top corners. */
+@media (max-width: 768px) {
+  .playcard-body { padding-top: 60px !important; }
+}
+
+/* Community links belong to the original site, not this private app */
+a[href*="discord.gg"] { display: none !important; }

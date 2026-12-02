@@ -3,9 +3,9 @@
 // Sessions are append-only and merged by id, so training on several devices
 // never loses time. Settings and each trainer's own saved data use
 // "newest change wins".
-import { readJSON, writeJSON, dayKey, addDays, weekStartKey } from './util.js?v=3.0';
-import { TRAINERS, byId, snapshotTrainer, restoreTrainer } from './registry.js?v=3.0';
-import * as supa from './supa.js?v=3.0';
+import { readJSON, writeJSON, dayKey, addDays, weekStartKey } from './util.js?v=4.0';
+import { TRAINERS, byId, snapshotTrainer, restoreTrainer } from './registry.js?v=4.0';
+import * as supa from './supa.js?v=4.0';
 
 const K = { sessions: 'mb.sessions', settings: 'mb.settings', tmeta: 'mb.tstate', sync: 'mb.sync', owner: 'mb.owner' };
 
@@ -162,6 +162,8 @@ export function levels(trainer) {
 
 // ---------- trainer saved data ----------
 let openTrainer = null; // never overwrite the data of a trainer that is open right now
+const OPEN_PUSH_EVERY = 3 * 60 * 1000;
+const lastPush = {}; // trainer id → when its data was last uploaded from this device
 export const setOpenTrainer = (id) => { openTrainer = id; };
 
 export function markTrainerChanged(id) {
@@ -281,13 +283,19 @@ async function doSync() {
         save.tmeta();
       }
     } else if (local && local.pending) {
+      // While a trainer is open its data changes after nearly every answer, and
+      // some (Syllogimous's history) grows to megabytes: upload it at most every
+      // few minutes then, and in full the moment you leave it.
+      const since = Date.now() - (lastPush[t.id] || 0);
+      if (openTrainer === t.id && since < OPEN_PUSH_EVERY) { scheduleSync(OPEN_PUSH_EVERY - since + 500); continue; }
       await supa.rest('trainer_state?on_conflict=user_id,trainer', {
         method: 'POST',
         headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
         body: { user_id: user.id, trainer: t.id, data: snapshotTrainer(t), updated_at: local.updated_at },
       });
-      tmeta[t.id] = { ...local, pending: false };
-      save.tmeta();
+      lastPush[t.id] = Date.now();
+      // A change made while uploading stays waiting for the next upload.
+      if (tmeta[t.id] === local) { tmeta[t.id] = { ...local, pending: false }; save.tmeta(); }
     }
   }
 
