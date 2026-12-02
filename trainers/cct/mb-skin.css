@@ -1,0 +1,52 @@
+/* Mindbuilding's look ("The Ascent") over CCT's own styles.
+   Only colours, fonts and shapes change; the task is untouched. */
+:root,
+[data-theme="dark"] {
+  --bg: #0E1116;
+  --surface: #161B22;
+  --surface2: #1F2630;
+  --surface3: #262D38;
+  --border: #262D38;
+  --border2: #2E3644;
+  --text: #E9ECF1;
+  --text-dim: #9AA4B2;
+  --text-faint: #6B7585;
+  --accent: #E8A33D;
+  --accent-dim: rgba(232, 163, 61, .12);
+  --accent-glow: rgba(232, 163, 61, .18);
+  --danger: #E5675A;
+  --danger-dim: rgba(229, 103, 90, .12);
+  --warn: #D8B26A;
+  --warn-dim: rgba(216, 178, 106, .13);
+  --info: #F3BD66;
+  --info-dim: rgba(243, 189, 102, .12);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --mono: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+
+body { font-family: var(--sans); font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+
+/* Headings and big numbers in the Ascent's display face */
+.brand-name, .home-title, .stimulus-number, .stat-block-val, h1, h2, h3 { font-family: 'Space Grotesk', Inter, system-ui, sans-serif; }
+
+/* One look: no light/dark switch inside Mindbuilding */
+#themeBtn { display: none !important; }
+
+/* The app's own bar already names the trainer */
+.brand-dot { background: var(--accent) !important; box-shadow: none !important; }
+
+/* Primary buttons in amber with dark text, like the rest of the app */
+.btn-primary { box-shadow: none !important; }
+.btn-primary:hover { transform: none !important; }
+.btn-primary, .btn.primary, #startBtn { background: var(--accent) !important; color: #14100A !important; border-color: var(--accent) !important; font-weight: 700; }
+.btn-primary:hover, #startBtn:hover { background: #F3BD66 !important; }
+
+/* Touch-friendly controls on phones */
+button, .btn, input, select { touch-action: manipulation; }
+@media (max-width: 560px) {
+  .btn { min-height: 44px; }
+}

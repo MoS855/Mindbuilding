@@ -3,9 +3,9 @@
 // Sessions are append-only and merged by id, so training on several devices
 // never loses time. Settings and each trainer's own saved data use
 // "newest change wins".
-import { readJSON, writeJSON, dayKey, addDays, weekStartKey } from './util.js?v=1.3';
-import { TRAINERS, byId, snapshotTrainer, restoreTrainer } from './registry.js?v=1.3';
-import * as supa from './supa.js?v=1.3';
+import { readJSON, writeJSON, dayKey, addDays, weekStartKey } from './util.js?v=2.0';
+import { TRAINERS, byId, snapshotTrainer, restoreTrainer } from './registry.js?v=2.0';
+import * as supa from './supa.js?v=2.0';
 
 const K = { sessions: 'mb.sessions', settings: 'mb.settings', tmeta: 'mb.tstate', sync: 'mb.sync', owner: 'mb.owner' };
 

@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Semantic LTMR · Mindbuilding</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="ltmr.css?v=2.0">
+    <script src="../../js/bridge.js?v=2.0"></script>
+</head>
+<body>
+
+    <div id="flash-overlay"></div>
+
+    <header>
+        <div class="brand-container" id="nav-logo" title="Back to this trainer's dashboard">
+            <div class="logo-text">Semantic LTMR</div>
+        </div>
+
+        <div class="stats-bar">
+            <div id="timer-container" class="timer-display hidden">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span id="timer-text">00:00</span>
+            </div>
+            <div class="stat-item">Today <span id="stat-daily-sessions">0</span></div>
+            <div class="stat-item">Level <span id="stat-level">1</span></div>
+            <div class="stat-item">Accuracy <span id="stat-acc">100%</span></div>
+            <div class="stat-item">Trial <span id="stat-trial">0</span></div>
+        </div>
+
+        <div class="nav-buttons">
+            <button id="btn-pause" class="hidden">Pause</button>
+            <button id="btn-dashboard" aria-label="Dashboard">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                <span class="btn-label">Dashboard</span>
+            </button>
+            <button id="btn-settings" aria-label="Settings">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span class="btn-label">Settings</span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <div class="stage" id="game-stage">
+
+            <!-- Dashboard -->
+            <div class="screen" id="dashboard-screen">
+                <div class="eyebrow">Semantic long-term memory retrieval</div>
+                <h1>Semantic LTMR</h1>
+                <p>Judge each pair as same or different by the rule shown, as fast as you can: meaning, letters, categories, part–whole, cross sum, modulo and more.</p>
+
+                <div class="dashboard-grid">
+                    <div class="dash-card"><h3>Today's sessions</h3><div class="stat-val" id="dash-daily-sessions">0</div></div>
+                    <div class="dash-card"><h3>Total sessions</h3><div class="stat-val" id="dash-sessions">0</div></div>
+                    <div class="dash-card"><h3>Lifetime accuracy</h3><div class="stat-val" id="dash-accuracy">0%</div></div>
+                    <div class="dash-card"><h3>Highest level</h3><div class="stat-val" id="dash-level">1</div></div>
+                </div>
+
+                <button class="primary big" id="btn-start-from-dash">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Start training
+                </button>
+
+                <div class="history-section">
+                    <div class="history-title-row">
+                        <h3>Session history</h3>
+                        <button id="btn-clear-history" class="small">Clear logs</button>
+                    </div>
+                    <div class="history-table-wrapper">
+                        <table class="history-table">
+                            <thead><tr><th>Date &amp; time</th><th>Mode</th><th>Trials</th><th>Accuracy</th><th>Peak level</th></tr></thead>
+                            <tbody id="history-table-body">
+                                <tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No sessions logged yet.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="footer-subtext">Keys: Space to start · S same · D different · P or Esc to pause</div>
+            </div>
+
+            <!-- Welcome -->
+            <div class="screen hidden" id="welcome-screen">
+                <h1>Ready?</h1>
+                <p>Each trial shows the rule first, then two items. Answer same or different by that rule before time runs out. A miss or wrong answer flashes red.</p>
+                <button class="primary big" id="btn-start">Start session</button>
+            </div>
+
+            <!-- Pause -->
+            <div class="screen hidden" id="pause-screen">
+                <h1>Paused</h1>
+                <p>Take a breath. Your session time is paused too.</p>
+                <button class="primary big" id="btn-resume">Resume</button>
+                <button id="btn-abort-session">End session now</button>
+            </div>
+
+            <!-- Rule -->
+            <div class="screen hidden" id="rule-screen">
+                <div class="trial-counter" id="rule-trial-counter">Trial 1</div>
+                <div class="cue-text big-cue" id="rule-cue-box">Rule: MEANING</div>
+                <p id="rule-instruction-hint">Get ready...</p>
+                <button id="btn-ready" class="hidden primary">Tap or press Space to begin</button>
+            </div>
+
+            <!-- Trial -->
+            <div class="screen hidden" id="training-container">
+                <div class="trial-counter" id="game-trial-counter">Trial 1</div>
+                <div class="cue-text" id="cue-display">Rule: Meaning</div>
+                <div class="stimulus-container" id="stimulus-placement-area">
+                    <div class="stimulus-box" id="stimulus-left">4</div>
+                    <div class="stimulus-box" id="stimulus-right">IV</div>
+                </div>
+                <div class="action-buttons">
+                    <button class="primary" id="btn-same">Same <kbd id="lbl-key-same">S</kbd></button>
+                    <button id="btn-diff">Different <kbd id="lbl-key-diff">D</kbd></button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Summary -->
+    <div class="modal-overlay hidden" id="summary-modal">
+        <div class="modal-content" id="summary-modal-content">
+            <div class="eyebrow">Session complete</div>
+            <p id="summary-stats-text"></p>
+            <button class="primary big" id="btn-modal-close">Back to dashboard</button>
+        </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="overlay-panel" id="settings-panel" aria-label="Settings">
+        <div class="panel-header">
+            <h3>Settings</h3>
+            <button id="btn-close-settings">Close</button>
+        </div>
+        <div class="panel-content">
+
+            <div class="setting-card">
+                <label for="setting-session-mode">Session length</label>
+                <select id="setting-session-mode">
+                    <option value="trials">Fixed trials (32)</option>
+                    <option value="time">Continuous time</option>
+                </select>
+                <div id="time-input-controls" class="hidden sub-block">
+                    <div class="setting-inline-group">
+                        <span>Duration (minutes)</span>
+                        <input type="number" id="setting-session-minutes" min="1" max="120" value="15">
+                    </div>
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <label for="setting-progression-mode">Level progression</label>
+                <select id="setting-progression-mode">
+                    <option value="normal">Normal (91% at session end to level up, 3 misses in a row to drop)</option>
+                    <option value="adaptive">Adaptive (PASAT-style streaks)</option>
+                    <option value="manual">Manual (fixed level)</option>
+                </select>
+                <div id="adaptive-controls" class="hidden sub-block">
+                    <div class="setting-inline-group"><span>Correct in a row to level up</span><input type="number" id="setting-adaptive-up" min="1" max="50" value="5"></div>
+                    <div class="setting-inline-group"><span>Misses in a row to level down</span><input type="number" id="setting-adaptive-down" min="1" max="50" value="3"></div>
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <label>Task modes</label>
+                <label class="checkbox-row"><input type="checkbox" id="setting-classic-mode" checked> <span>Classic (numbers and letter identity)</span></label>
+                <label class="checkbox-row"><input type="checkbox" id="setting-multi-mode"> <span>Multi (adds category, cross sum, modulo and more)</span></label>
+                <div class="multimode-sub-options" id="multimode-task-options">
+                    <div class="sub-label">Multi tasks included</div>
+                    <label class="checkbox-row"><input type="checkbox" data-multitask="meaning" checked> <span>Meaning</span></label>
+                    <label class="checkbox-row"><input type="checkbox" data-multitask="physical" checked> <span>Physical</span></label>
+                    <label class="checkbox-row"><input type="checkbox" data-multitask="category" checked> <span>Category</span></label>
+                    <label class="checkbox-row"><input type="checkbox" data-multitask="part-whole" checked> <span>Part–whole</span></label>
+                    <label class="checkbox-row"><input type="checkbox" data-multitask="functional" checked> <span>Functional</span></label>
+                    <label class="checkbox-row"><input type="checkbox" data-multitask="color-property" checked> <span>Color property</span></label>
+                    <label class="checkbox-row"><input type="checkbox" data-multitask="antonyms" checked> <span>Antonyms</span></label>
+                    <label class="checkbox-row"><input type="checkbox" data-multitask="action-object" checked> <span>Action–object</span></label>
+                    <label class="checkbox-row"><input type="checkbox" data-multitask="cross-sum" checked> <span>Cross sum</span></label>
+                    <label class="checkbox-row"><input type="checkbox" data-multitask="modulo" checked> <span>Modulo</span></label>
+                    <label class="checkbox-row"><input type="checkbox" data-multitask="odd-even" checked> <span>Odd / even</span></label>
+                    <label class="checkbox-row"><input type="checkbox" data-multitask="prime" checked> <span>Prime</span></label>
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <label>Modifiers</label>
+                <label class="checkbox-row"><input type="checkbox" id="setting-ufoiv"> <span>Peripheral saccades (items at random positions)</span></label>
+                <label class="checkbox-row"><input type="checkbox" id="setting-inversion"> <span>Rule inversion (red items flip the answer)</span></label>
+                <label class="checkbox-row"><input type="checkbox" id="setting-sound" checked> <span>Sound feedback</span></label>
+            </div>
+
+            <div class="setting-card">
+                <label>Starting level</label>
+                <div class="level-grid" id="level-grid"></div>
+            </div>
+
+            <div class="setting-card">
+                <label>Keys</label>
+                <div class="keybind-row"><span>Same</span><button class="key-capture-btn" id="bind-same" data-action="same">S</button></div>
+                <div class="keybind-row"><span>Different</span><button class="key-capture-btn" id="bind-diff" data-action="diff">D</button></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="credit">Semantic LTMR task by Turpenstein · restyled for Mindbuilding</footer>
+
+    <script>
+        // Extended levels list up to level 20 to support unbounded progression
+        const ALL_LEVELS = [1, 2, 3, 4, 5, 6, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 14, 15, 16, 17, 18, 19, 20];
+
+        const DEFAULT_MULTI_TASKS = {
+            'meaning': true,
+            'physical': true,
+            'category': true,
+            'part-whole': true,
+            'functional': true,
+            'color-property': true,
+            'antonyms': true,
+            'action-object': true,
+            'cross-sum': true,
+            'modulo': true,
+            'odd-even': true,
+            'prime': true
+        };
+
+        const state = {
+            level: 1,
+            maxLevelReached: 1,
+            sessionPeakLevel: 1,
+            correctCount: 0,
+            totalCount: 0,
+            consecutiveCorrect: 0,
+            consecutiveErrors: 0,
+            currentTrialIndex: 0,
+            phase: 'dashboard',
+
+            inputLocked: false,
+            isPaused: false,
+            lastPhase: null,
+            trialStartTime: 0,
+            trialTotalTime: 0,
+
+            sessionStartTime: 0,
+            timeElapsedSeconds: 0,
+            globalTimerInterval: null,
+
+            autoAdvanceTimer: null,
+            trialTimeout: null,
+            transitionTimeout: null,
+            lifetimeStats: {
+                totalSessions: 0,
+                totalTrials: 0,
+                totalCorrect: 0,
+                dailyLogs: {},
+                history: []
+            },
+            settings: {
+                sessionMode: 'trials',
+                sessionMinutes: 15,
+                progressionMode: 'normal',
+                adaptiveUpThreshold: 5,
+                adaptiveDownThreshold: 3,
+                classicMode: true,
+                multiMode: false,
+                multiTasks: {
+                    'meaning': true,
+                    'physical': true,
+                    'category': true,
+                    'part-whole': true,
+                    'functional': true,
+                    'color-property': true,
+                    'antonyms': true,
+                    'action-object': true,
+                    'cross-sum': true,
+                    'modulo': true,
+                    'odd-even': true,
+                    'prime': true
+                },
+                ufoiv: false,
+                inversion: false,
+                soundEnabled: true,
+                autoAdvanceDelay: 1.25,
+                fixedLevel: 1,
+                sameKey: 'KeyS',
+                sameKeyLabel: 'S',
+                diffKey: 'KeyD',
+                diffKeyLabel: 'D'
+            },
+            currentTrialData: {
+                rule: '', left: '', right: '', isSame: false, isInverted: false
+            },
+            listeningForBinding: null
+        };
+
+        let audioCtx = null;
+        function playTone(success) {
+            if (!state.settings.soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = success ? 'sine' : 'sawtooth';
+                osc.frequency.setValueAtTime(success ? 620 : 160, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.15);
+            } catch(e) {}
+        }
+
+        const dashboardScreen = document.getElementById('dashboard-screen');
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const ruleScreen = document.getElementById('rule-screen');
+        const trainingContainer = document.getElementById('training-container');
+        const summaryModal = document.getElementById('summary-modal');
+        const summaryModalContent = document.getElementById('summary-modal-content');
+        const pauseScreen = document.getElementById('pause-screen');
+
+        const navLogo = document.getElementById('nav-logo');
+        const btnDashboard = document.getElementById('btn-dashboard');
+        const startBtn = document.getElementById('btn-start');
+        const startFromDashBtn = document.getElementById('btn-start-from-dash');
+        const btnModalClose = document.getElementById('btn-modal-close');
+        const readyBtn = document.getElementById('btn-ready');
+        const btnPause = document.getElementById('btn-pause');
+        const btnResume = document.getElementById('btn-resume');
+        const btnAbortSession = document.getElementById('btn-abort-session');
+        const btnClearHistory = document.getElementById('btn-clear-history');
+
+        const settingsBtn = document.getElementById('btn-settings');
+        const closeSettingsBtn = document.getElementById('btn-close-settings');
+        const settingsPanel = document.getElementById('settings-panel');
+
+        const ruleCueBox = document.getElementById('rule-cue-box');
+        const ruleTrialCounter = document.getElementById('rule-trial-counter');
+        const gameTrialCounter = document.getElementById('game-trial-counter');
+        const ruleInstructionHint = document.getElementById('rule-instruction-hint');
+
+        const cueDisplay = document.getElementById('cue-display');
+        const stimulusPlacementArea = document.getElementById('stimulus-placement-area');
+        const stimulusLeft = document.getElementById('stimulus-left');
+        const stimulusRight = document.getElementById('stimulus-right');
+
+        const sameBtn = document.getElementById('btn-same');
+        const diffBtn = document.getElementById('btn-diff');
+        const lblKeySame = document.getElementById('lbl-key-same');
+        const lblKeyDiff = document.getElementById('lbl-key-diff');
+
+        const bindSameBtn = document.getElementById('bind-same');
+        const bindDiffBtn = document.getElementById('bind-diff');
+
+        const settingSessionMode = document.getElementById('setting-session-mode');
+        const settingSessionMinutes = document.getElementById('setting-session-minutes');
+        const timeInputControls = document.getElementById('time-input-controls');
+
+        const settingProgressionMode = document.getElementById('setting-progression-mode');
+        const adaptiveControls = document.getElementById('adaptive-controls');
+        const settingAdaptiveUp = document.getElementById('setting-adaptive-up');
+        const settingAdaptiveDown = document.getElementById('setting-adaptive-down');
+
+        const settingClassicMode = document.getElementById('setting-classic-mode');
+        const settingMultiMode = document.getElementById('setting-multi-mode');
+        const multimodeTaskOptions = document.getElementById('multimode-task-options');
+        const settingUfoiv = document.getElementById('setting-ufoiv');
+        const settingInversion = document.getElementById('setting-inversion');
+        const settingSound = document.getElementById('setting-sound');
+        const levelGrid = document.getElementById('level-grid');
+
+        const statLevel = document.getElementById('stat-level');
+        const statAcc = document.getElementById('stat-acc');
+        const statTrial = document.getElementById('stat-trial');
+        const statDailySessions = document.getElementById('stat-daily-sessions');
+        const timerContainer = document.getElementById('timer-container');
+        const timerText = document.getElementById('timer-text');
+        const summaryStatsText = document.getElementById('summary-stats-text');
+
+        const dashSessions = document.getElementById('dash-sessions');
+        const dashDailySessions = document.getElementById('dash-daily-sessions');
+        const dashAccuracy = document.getElementById('dash-accuracy');
+        const dashLevel = document.getElementById('dash-level');
+        const historyTableBody = document.getElementById('history-table-body');
+
+        function getTodayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function buildLevelGrid() {
+            levelGrid.innerHTML = '';
+            ALL_LEVELS.forEach(lvl => {
+                const btn = document.createElement('button');
+                btn.className = `level-btn ${(state.settings.progressionMode === 'manual' ? state.settings.fixedLevel : state.level) === lvl ? 'active' : ''}`;
+                btn.textContent = lvl;
+                btn.addEventListener('click', () => {
+                    if (state.settings.progressionMode === 'manual') state.settings.fixedLevel = lvl;
+                    state.level = lvl;
+                    if (state.level > state.maxLevelReached) state.maxLevelReached = state.level;
+                    statLevel.textContent = lvl;
+                    saveStorage();
+                    buildLevelGrid();
+                });
+                levelGrid.appendChild(btn);
+            });
+        }
+
+        function toggleAdaptiveControls() {
+            if (state.settings.progressionMode === 'adaptive') {
+                adaptiveControls.classList.remove('hidden');
+            } else {
+                adaptiveControls.classList.add('hidden');
+            }
+        }
+
+        function toggleTimeControls() {
+            if (state.settings.sessionMode === 'time') {
+                timeInputControls.classList.remove('hidden');
+            } else {
+                timeInputControls.classList.add('hidden');
+            }
+        }
+
+        function syncMultimodeTaskCheckboxes() {
+            document.querySelectorAll('#multimode-task-options input[data-multitask]').forEach(cb => {
+                const key = cb.getAttribute('data-multitask');
+                cb.checked = state.settings.multiTasks ? state.settings.multiTasks[key] !== false : true;
+            });
+        }
+
+        function toggleMultimodeTaskOptions() {
+            if (!multimodeTaskOptions) return;
+            if (state.settings.multiMode) {
+                multimodeTaskOptions.classList.remove('hidden');
+            } else {
+                multimodeTaskOptions.classList.add('hidden');
+            }
+        }
+
+        function loadStorage() {
+            const saved = localStorage.getItem('mb_sem_ltmr_settings_v4');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state.settings = { ...state.settings, ...parsed };
+                if (parsed.multiTasks) {
+                    state.settings.multiTasks = { ...DEFAULT_MULTI_TASKS, ...parsed.multiTasks };
+                }
+                if (!state.settings.multiTasks) {
+                    state.settings.multiTasks = { ...DEFAULT_MULTI_TASKS };
+                }
+                updateKeybindLabels();
+                settingSessionMode.value = state.settings.sessionMode || 'trials';
+                settingSessionMinutes.value = state.settings.sessionMinutes || 15;
+                settingProgressionMode.value = state.settings.progressionMode;
+                settingAdaptiveUp.value = state.settings.adaptiveUpThreshold;
+                settingAdaptiveDown.value = state.settings.adaptiveDownThreshold;
+                settingClassicMode.checked = state.settings.classicMode;
+                settingMultiMode.checked = state.settings.multiMode;
+                settingUfoiv.checked = state.settings.ufoiv;
+                settingInversion.checked = state.settings.inversion;
+                settingSound.checked = state.settings.soundEnabled;
+                syncMultimodeTaskCheckboxes();
+            }
+            const savedStats = localStorage.getItem('mb_sem_ltmr_stats_v4');
+            if (savedStats) state.lifetimeStats = JSON.parse(savedStats);
+
+            const savedMax = localStorage.getItem('mb_sem_ltmr_maxlevel_v4');
+            if (savedMax) state.maxLevelReached = parseFloat(savedMax) || 1;
+
+            if (state.settings.progressionMode === 'manual') state.level = state.settings.fixedLevel || 1;
+            if (!state.settings.multiTasks) state.settings.multiTasks = { ...DEFAULT_MULTI_TASKS };
+
+            toggleAdaptiveControls();
+            toggleTimeControls();
+            syncMultimodeTaskCheckboxes();
+            toggleMultimodeTaskOptions();
+            statLevel.textContent = state.level;
+            updateDashboardDisplay();
+            buildLevelGrid();
+        }
+
+        function saveStorage() {
+            localStorage.setItem('mb_sem_ltmr_settings_v4', JSON.stringify(state.settings));
+            localStorage.setItem('mb_sem_ltmr_stats_v4', JSON.stringify(state.lifetimeStats));
+            localStorage.setItem('mb_sem_ltmr_maxlevel_v4', state.maxLevelReached.toString());
+        }
+
+        function updateDashboardDisplay() {
+            dashSessions.textContent = state.lifetimeStats.totalSessions || 0;
+            dashDailySessions.textContent = state.lifetimeStats.dailyLogs[getTodayKey()] || 0;
+            statDailySessions.textContent = dashDailySessions.textContent;
+
+            const lifetimeAcc = state.lifetimeStats.totalTrials > 0
+                ? Math.round((state.lifetimeStats.totalCorrect / state.lifetimeStats.totalTrials) * 100)
+                : 0;
+            dashAccuracy.textContent = `${lifetimeAcc}%`;
+            dashLevel.textContent = state.maxLevelReached;
+
+            // Render History Table
+            renderHistoryTable();
+        }
+
+        function renderHistoryTable() {
+            historyTableBody.innerHTML = '';
+            const history = state.lifetimeStats.history || [];
+            if (history.length === 0) {
+                historyTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No sessions logged yet.</td></tr>';
+                return;
+            }
+
+            // Display latest 25 sessions
+            const items = [...history].reverse().slice(0, 25);
+            items.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.dateStr || '—'}</td>
+                    <td><span style="color:var(--accent); font-weight:700;">${item.mode.toUpperCase()}</span></td>
+                    <td>${item.trials}</td>
+                    <td><strong style="color:${item.accuracy >= 85 ? 'var(--success)' : 'var(--text-main)'}">${item.accuracy}%</strong></td>
+                    <td><span style="color:var(--accent); font-weight:800;">Lvl ${item.peakLevel}</span></td>
+                `;
+                historyTableBody.appendChild(tr);
+            });
+        }
+
+        btnClearHistory.addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear your session history?')) {
+                state.lifetimeStats.history = [];
+                saveStorage();
+                updateDashboardDisplay();
+            }
+        });
+
+        function updateKeybindLabels() {
+            lblKeySame.textContent = state.settings.sameKeyLabel;
+            lblKeyDiff.textContent = state.settings.diffKeyLabel;
+            bindSameBtn.textContent = state.settings.sameKeyLabel;
+            bindDiffBtn.textContent = state.settings.diffKeyLabel;
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function togglePause() {
+            if (state.phase === 'dashboard' || state.phase === 'welcome') return;
+
+            if (!state.isPaused) {
+                state.isPaused = true;
+                clearTimers();
+                MB.pause();
+
+                if (state.phase === 'stimulus') {
+                    const elapsed = Date.now() - state.trialStartTime;
+                    state.trialTotalTime -= elapsed;
+                }
+
+                state.lastPhase = state.phase;
+                state.phase = 'paused';
+
+                ruleScreen.classList.add('hidden');
+                trainingContainer.classList.add('hidden');
+                pauseScreen.classList.remove('hidden');
+                btnPause.textContent = 'Resume';
+            } else {
+                state.isPaused = false;
+                pauseScreen.classList.add('hidden');
+                MB.resume();
+                btnPause.textContent = 'Pause';
+                state.phase = state.lastPhase;
+
+                if (state.phase === 'rule') {
+                    ruleScreen.classList.remove('hidden');
+                    const delay = state.settings.autoAdvanceDelay;
+                    if (delay > 0) {
+                        state.autoAdvanceTimer = setTimeout(() => {
+                            if (state.phase === 'rule') advanceToStimulus();
+                        }, delay * 1000);
+                    }
+                } else if (state.phase === 'stimulus') {
+                    trainingContainer.classList.remove('hidden');
+                    state.trialStartTime = Date.now();
+                    const resumeTime = Math.max(state.trialTotalTime, 800);
+                    state.trialTimeout = setTimeout(() => {
+                        if (state.phase === 'stimulus') handleUserChoice(null);
+                    }, resumeTime);
+                }
+            }
+        }
+
+        btnPause.addEventListener('click', togglePause);
+        btnResume.addEventListener('click', togglePause);
+        btnAbortSession.addEventListener('click', endSession);
+
+        document.querySelectorAll('.key-capture-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const action = e.target.getAttribute('data-action');
+                state.listeningForBinding = action;
+                e.target.textContent = 'Press key...';
+                e.target.classList.add('listening');
+            });
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (!summaryModal.classList.contains('hidden')) {
+                if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') {
+                    e.preventDefault();
+                    dismissSummary();
+                    return;
+                }
+            }
+
+            if (state.listeningForBinding) {
+                e.preventDefault();
+                const action = state.listeningForBinding;
+                let label = e.key.toUpperCase();
+                if (e.key === ' ') label = 'SPACE';
+                if (action === 'same') { state.settings.sameKey = e.code; state.settings.sameKeyLabel = label; }
+                else if (action === 'diff') { state.settings.diffKey = e.code; state.settings.diffKeyLabel = label; }
+                document.querySelectorAll('.key-capture-btn').forEach(b => b.classList.remove('listening'));
+                state.listeningForBinding = null;
+                updateKeybindLabels();
+                saveStorage();
+                return;
+            }
+
+            if (e.code === 'KeyP' || e.code === 'Escape') {
+                if (['rule', 'stimulus', 'paused'].includes(state.phase)) { e.preventDefault(); togglePause(); return; }
+            }
+            if (e.code === 'Space') {
+                if (state.phase === 'dashboard') { e.preventDefault(); startSession(); return; }
+                else if (state.phase === 'welcome') { e.preventDefault(); beginTrialsSequence(); return; }
+                else if (state.phase === 'rule' && state.settings.autoAdvanceDelay == 0 && !state.isPaused) { e.preventDefault(); advanceToStimulus(); return; }
+            }
+
+            if (state.phase !== 'stimulus' || state.isPaused || state.inputLocked) return;
+            if (e.code === state.settings.sameKey) handleUserChoice(true);
+            else if (e.code === state.settings.diffKey) handleUserChoice(false);
+        });
+
+        settingsBtn.addEventListener('click', () => settingsPanel.classList.add('open'));
+        closeSettingsBtn.addEventListener('click', () => settingsPanel.classList.remove('open'));
+        navLogo.addEventListener('click', showDashboard);
+        btnDashboard.addEventListener('click', showDashboard);
+
+        settingSessionMode.addEventListener('change', (e) => {
+            state.settings.sessionMode = e.target.value;
+            toggleTimeControls();
+            saveStorage();
+        });
+
+        settingSessionMinutes.addEventListener('input', (e) => {
+            state.settings.sessionMinutes = parseInt(e.target.value) || 15;
+            saveStorage();
+        });
+
+        settingProgressionMode.addEventListener('change', (e) => {
+            state.settings.progressionMode = e.target.value;
+            toggleAdaptiveControls();
+            if (e.target.value === 'manual') state.level = state.settings.fixedLevel;
+            statLevel.textContent = state.level;
+            saveStorage();
+            buildLevelGrid();
+        });
+
+        settingAdaptiveUp.addEventListener('input', (e) => { state.settings.adaptiveUpThreshold = parseInt(e.target.value) || 5; saveStorage(); });
+        settingAdaptiveDown.addEventListener('input', (e) => { state.settings.adaptiveDownThreshold = parseInt(e.target.value) || 3; saveStorage(); });
+
+        settingClassicMode.addEventListener('change', (e) => { state.settings.classicMode = e.target.checked; saveStorage(); });
+        settingMultiMode.addEventListener('change', (e) => { state.settings.multiMode = e.target.checked; toggleMultimodeTaskOptions(); saveStorage(); });
+        document.querySelectorAll('#multimode-task-options input[data-multitask]').forEach(cb => {
+            cb.addEventListener('change', (e) => {
+                const key = e.target.getAttribute('data-multitask');
+                if (!state.settings.multiTasks) state.settings.multiTasks = { ...DEFAULT_MULTI_TASKS };
+                state.settings.multiTasks[key] = e.target.checked;
+                saveStorage();
+            });
+        });
+        settingUfoiv.addEventListener('change', (e) => { state.settings.ufoiv = e.target.checked; saveStorage(); });
+        settingInversion.addEventListener('change', (e) => { state.settings.inversion = e.target.checked; saveStorage(); });
+        settingSound.addEventListener('change', (e) => { state.settings.soundEnabled = e.target.checked; saveStorage(); });
+
+        function showDashboard() {
+            clearTimers();
+            clearInterval(state.globalTimerInterval);
+            state.phase = 'dashboard';
+            state.isPaused = false;
+
+            dashboardScreen.classList.remove('hidden');
+            btnPause.classList.add('hidden');
+            welcomeScreen.classList.add('hidden');
+            ruleScreen.classList.add('hidden');
+            pauseScreen.classList.add('hidden');
+            trainingContainer.classList.add('hidden');
+            summaryModal.classList.add('hidden');
+            timerContainer.classList.add('hidden');
+
+            updateDashboardDisplay();
+        }
+
+        startBtn.addEventListener('click', beginTrialsSequence);
+        startFromDashBtn.addEventListener('click', startSession);
+        btnModalClose.addEventListener('click', dismissSummary);
+
+        function dismissSummary() {
+            summaryModal.classList.add('hidden');
+            showDashboard();
+        }
+
+        function startSession() {
+            dashboardScreen.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden');
+            state.phase = 'welcome';
+            settingsPanel.classList.remove('open');
+        }
+
+        function beginTrialsSequence() {
+            state.currentTrialIndex = 0;
+            state.correctCount = 0;
+            state.totalCount = 0;
+            state.consecutiveCorrect = 0;
+            state.consecutiveErrors = 0;
+            state.timeElapsedSeconds = 0;
+            state.isPaused = false;
+            MB.start();
+
+            if (state.settings.progressionMode === 'manual') state.level = state.settings.fixedLevel;
+
+            // Track session peak level cleanly
+            state.sessionPeakLevel = state.level;
+            if (state.level > state.maxLevelReached) state.maxLevelReached = state.level;
+
+            statLevel.textContent = state.level;
+
+            welcomeScreen.classList.add('hidden');
+            btnPause.classList.remove('hidden');
+
+            if (state.settings.sessionMode === 'time') {
+                timerContainer.classList.remove('hidden');
+                const timeLimitSeconds = state.settings.sessionMinutes * 60;
+                timerText.textContent = formatTime(timeLimitSeconds);
+                state.globalTimerInterval = setInterval(() => {
+                    if (!state.isPaused) {
+                        state.timeElapsedSeconds++;
+                        const remaining = timeLimitSeconds - state.timeElapsedSeconds;
+                        timerText.textContent = formatTime(remaining);
+
+                        if (remaining <= 0) {
+                            clearInterval(state.globalTimerInterval);
+                            endSession();
+                        }
+                    }
+                }, 1000);
+            } else {
+                timerContainer.classList.add('hidden');
+            }
+
+            nextTrial();
+        }
+
+        function clearTimers() {
+            clearTimeout(state.autoAdvanceTimer);
+            clearTimeout(state.trialTimeout);
+            clearTimeout(state.transitionTimeout);
+        }
+
+        function nextTrial() {
+            clearTimers();
+            if (state.settings.sessionMode === 'trials' && state.currentTrialIndex >= 32) {
+                endSession();
+                return;
+            }
+
+            state.currentTrialIndex++;
+            const maxT = state.settings.sessionMode === 'trials' ? "/32" : "";
+            statTrial.textContent = `${state.currentTrialIndex}${maxT}`;
+            ruleTrialCounter.textContent = `Trial ${state.currentTrialIndex}${maxT}`;
+            gameTrialCounter.textContent = `Trial ${state.currentTrialIndex}${maxT}`;
+
+            generateTrialContent();
+
+            state.phase = 'rule';
+            ruleScreen.classList.remove('hidden');
+            trainingContainer.classList.add('hidden');
+
+            let ruleLabel = state.currentTrialData.rule.toUpperCase();
+            if (state.currentTrialData.isInverted) {
+                ruleLabel += " [INVERTED GO/NO-GO]";
+                ruleCueBox.style.color = 'var(--danger)';
+            } else {
+                ruleCueBox.style.color = 'var(--accent)';
+            }
+            ruleCueBox.textContent = `Rule: ${ruleLabel}`;
+
+            const delay = state.settings.autoAdvanceDelay;
+            if (delay > 0) {
+                ruleInstructionHint.textContent = `Proceeding in ${delay}s...`;
+                readyBtn.classList.add('hidden');
+                state.autoAdvanceTimer = setTimeout(() => {
+                    if (state.phase === 'rule' && !state.isPaused) advanceToStimulus();
+                }, delay * 1000);
+            } else {
+                ruleInstructionHint.textContent = `Press Space to Begin`;
+                readyBtn.classList.remove('hidden');
+            }
+        }
+
+        function advanceToStimulus() {
+            clearTimeout(state.autoAdvanceTimer);
+            state.phase = 'stimulus';
+            state.inputLocked = false;
+
+            ruleScreen.classList.add('hidden');
+            trainingContainer.classList.remove('hidden');
+
+            cueDisplay.textContent = `Rule: ${state.currentTrialData.rule.toUpperCase()}${state.currentTrialData.isInverted ? ' (INVERTED)' : ''}`;
+            stimulusLeft.textContent = state.currentTrialData.left;
+            stimulusRight.textContent = state.currentTrialData.right;
+
+            if (state.settings.ufoiv) {
+                stimulusLeft.style.position = 'absolute'; stimulusRight.style.position = 'absolute';
+                stimulusLeft.style.left = `${Math.floor(Math.random() * 35) + 5}%`;
+                stimulusRight.style.left = `${Math.floor(Math.random() * 35) + 55}%`;
+                const topPos = Math.floor(Math.random() * 40) - 20;
+                stimulusLeft.style.top = `${topPos}px`; stimulusRight.style.top = `${topPos}px`;
+            } else {
+                stimulusLeft.style.position = 'static'; stimulusRight.style.position = 'static';
+            }
+
+            if (state.currentTrialData.isInverted) {
+                stimulusLeft.classList.add('inverted-rule'); stimulusRight.classList.add('inverted-rule');
+            } else {
+                stimulusLeft.classList.remove('inverted-rule'); stimulusRight.classList.remove('inverted-rule');
+            }
+
+            const baseTime = 1300 - (state.level * 80);
+            state.trialTotalTime = Math.max(120, Math.round(baseTime));
+            state.trialStartTime = Date.now();
+
+            state.trialTimeout = setTimeout(() => {
+                if (state.phase === 'stimulus' && !state.isPaused) handleUserChoice(null);
+            }, state.trialTotalTime);
+        }
+
+        // Helper for Cross Sum calculation
+        function isPrime(num) {
+            if (num < 2) return false;
+            for (let d = 2; d * d <= num; d++) {
+                if (num % d === 0) return false;
+            }
+            return true;
+        }
+
+        function getCrossSum(num) {
+            return num.toString().split('').reduce((sum, d) => sum + parseInt(d, 10), 0);
+        }
+
+        function generateTrialContent() {
+            let rules = [];
+
+            if (state.settings.classicMode) {
+                rules.push('meaning', 'physical');
+            }
+
+            if (state.settings.multiMode) {
+                const allMultiRules = [
+                    'meaning', 'physical', 'category', 'part-whole',
+                    'functional', 'color-property', 'antonyms', 'action-object',
+                    'cross-sum', 'modulo', 'odd-even', 'prime'
+                ];
+                const enabled = state.settings.multiTasks || DEFAULT_MULTI_TASKS;
+                allMultiRules.forEach(r => {
+                    if (enabled[r] !== false) rules.push(r);
+                });
+            }
+
+            let activeRules = [...new Set(rules)];
+            if (activeRules.length === 0) activeRules.push('meaning');
+
+            const selectedRule = activeRules[Math.floor(Math.random() * activeRules.length)];
+            state.currentTrialData.rule = selectedRule;
+
+            let isSame = Math.random() > 0.5;
+            state.currentTrialData.isSame = isSame;
+            state.currentTrialData.isInverted = state.settings.inversion && (Math.random() < 0.22);
+
+            if (selectedRule === 'meaning') {
+                const words = ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE'];
+                const romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+                let lIdx = Math.floor(Math.random() * 9);
+                let rIdx = isSame ? lIdx : (lIdx + Math.floor(Math.random() * 8) + 1) % 9;
+
+                state.currentTrialData.left = (lIdx + 1).toString();
+                state.currentTrialData.right = Math.random() > 0.5 ? words[rIdx] : romans[rIdx];
+
+            } else if (selectedRule === 'physical') {
+                const letters = ['A', 'B', 'D', 'E', 'G', 'H', 'M', 'N', 'Q', 'R'];
+                let l = letters[Math.floor(Math.random() * letters.length)];
+                let r = isSame ? l : letters[(letters.indexOf(l) + 1) % letters.length];
+
+                state.currentTrialData.left = l;
+                state.currentTrialData.right = Math.random() > 0.5 ? r.toLowerCase() : r;
+
+            } else if (selectedRule === 'category') {
+                const categories = {
+                    'fruit': ['APPLE', 'BANANA', 'CHERRY', 'GRAPE', 'MANGO'],
+                    'animal': ['DOG', 'TIGER', 'EAGLE', 'SHARK', 'BEAR'],
+                    'tool': ['HAMMER', 'WRENCH', 'SAW', 'DRILL', 'PLIERS'],
+                    'vehicle': ['CAR', 'TRUCK', 'TRAIN', 'PLANE', 'BOAT']
+                };
+                const keys = Object.keys(categories);
+                let lCat = keys[Math.floor(Math.random() * keys.length)];
+                let rCat = isSame ? lCat : keys[(keys.indexOf(lCat) + 1) % keys.length];
+
+                let lWord = categories[lCat][Math.floor(Math.random() * categories[lCat].length)];
+                let rWord = categories[rCat][Math.floor(Math.random() * categories[rCat].length)];
+
+                while(isSame && lWord === rWord) {
+                    rWord = categories[rCat][Math.floor(Math.random() * categories[rCat].length)];
+                }
+
+                state.currentTrialData.left = lWord;
+                state.currentTrialData.right = rWord;
+
+            } else if (selectedRule === 'part-whole') {
+                const pairs = [['WHEEL', 'CAR'], ['BRANCH', 'TREE'], ['KEY', 'KEYBOARD'], ['PAGE', 'BOOK'], ['LENS', 'CAMERA']];
+                let pair = pairs[Math.floor(Math.random() * pairs.length)];
+                state.currentTrialData.left = pair[0];
+                state.currentTrialData.right = isSame ? pair[1] : pairs[(pairs.indexOf(pair) + 1) % pairs.length][1];
+
+            } else if (selectedRule === 'functional') {
+                const pairs = [['KEY', 'LOCK'], ['PEN', 'PAPER'], ['SOAP', 'WATER'], ['NEEDLE', 'THREAD'], ['BROOM', 'FLOOR']];
+                let pair = pairs[Math.floor(Math.random() * pairs.length)];
+                state.currentTrialData.left = pair[0];
+                state.currentTrialData.right = isSame ? pair[1] : pairs[(pairs.indexOf(pair) + 1) % pairs.length][1];
+
+            } else if (selectedRule === 'color-property') {
+                const colors = {
+                    'RED': ['APPLE', 'BLOOD', 'FIRETRUCK', 'STOP SIGN'],
+                    'YELLOW': ['LEMON', 'SUN', 'BANANA', 'EGG YOLK'],
+                    'GREEN': ['GRASS', 'LEAF', 'EMERALD', 'FROG']
+                };
+                const keys = Object.keys(colors);
+                let lCol = keys[Math.floor(Math.random() * keys.length)];
+                let rCol = isSame ? lCol : keys[(keys.indexOf(lCol) + 1) % keys.length];
+
+                state.currentTrialData.left = colors[lCol][Math.floor(Math.random() * colors[lCol].length)];
+                state.currentTrialData.right = colors[rCol][Math.floor(Math.random() * colors[rCol].length)];
+
+                while(isSame && state.currentTrialData.left === state.currentTrialData.right) {
+                    state.currentTrialData.right = colors[rCol][Math.floor(Math.random() * colors[rCol].length)];
+                }
+
+            } else if (selectedRule === 'antonyms') {
+                const pairs = [['HOT', 'COLD'], ['FAST', 'SLOW'], ['DARK', 'LIGHT'], ['RICH', 'POOR'], ['TALL', 'SHORT']];
+                let pair = pairs[Math.floor(Math.random() * pairs.length)];
+                state.currentTrialData.left = pair[0];
+                state.currentTrialData.right = isSame ? pair[1] : pairs[(pairs.indexOf(pair) + 1) % pairs.length][1];
+
+            } else if (selectedRule === 'action-object') {
+                const pairs = [['DRINK', 'WATER'], ['THROW', 'BALL'], ['READ', 'BOOK'], ['DRIVE', 'CAR'], ['WRITE', 'ESSAY']];
+                let pair = pairs[Math.floor(Math.random() * pairs.length)];
+                state.currentTrialData.left = pair[0];
+                state.currentTrialData.right = isSame ? pair[1] : pairs[(pairs.indexOf(pair) + 1) % pairs.length][1];
+
+            } else if (selectedRule === 'cross-sum') {
+                // Cross Sum Task Mode
+                let n1 = Math.floor(Math.random() * 88) + 11;
+                let cs1 = getCrossSum(n1);
+                let n2;
+
+                if (isSame) {
+                    if (Math.random() > 0.4) {
+                        let matches = [];
+                        for (let i = 11; i <= 99; i++) {
+                            if (i !== n1 && getCrossSum(i) === cs1) matches.push(i);
+                        }
+                        n2 = matches.length > 0 ? matches[Math.floor(Math.random() * matches.length)] : cs1;
+                    } else {
+                        n2 = cs1;
+                    }
+                } else {
+                    let n2Candidate = Math.floor(Math.random() * 88) + 11;
+                    while (getCrossSum(n2Candidate) === cs1) {
+                        n2Candidate = Math.floor(Math.random() * 88) + 11;
+                    }
+                    n2 = n2Candidate;
+                }
+
+                state.currentTrialData.left = n1.toString();
+                state.currentTrialData.right = n2.toString();
+
+            } else if (selectedRule === 'modulo') {
+                // Modulo Task Mode
+                let divisor = Math.floor(Math.random() * 4) + 3; // 3, 4, 5, 6
+                let rem = Math.floor(Math.random() * divisor);
+                let mult = Math.floor(Math.random() * 6) + 2;
+                let dividend = mult * divisor + rem;
+
+                let leftExpr = `${dividend} % ${divisor}`;
+                let rightExpr;
+
+                if (isSame) {
+                    if (Math.random() > 0.5) {
+                        let d2 = Math.floor(Math.random() * 4) + 3;
+                        let m2 = Math.floor(Math.random() * 6) + 2;
+                        let div2 = m2 * d2 + rem;
+                        rightExpr = `${div2} % ${d2}`;
+                    } else {
+                        const words = ['ZERO', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'];
+                        rightExpr = (rem < words.length && Math.random() > 0.5) ? words[rem] : rem.toString();
+                    }
+                } else {
+                    let diffRem = (rem + Math.floor(Math.random() * (divisor - 1)) + 1) % divisor;
+                    if (Math.random() > 0.5) {
+                        let d2 = Math.floor(Math.random() * 4) + 3;
+                        let m2 = Math.floor(Math.random() * 6) + 2;
+                        let div2 = m2 * d2 + diffRem;
+                        rightExpr = `${div2} % ${d2}`;
+                    } else {
+                        rightExpr = diffRem.toString();
+                    }
+                }
+
+                state.currentTrialData.left = leftExpr;
+                state.currentTrialData.right = rightExpr;
+            } else if (selectedRule === 'odd-even') {
+                let n1 = Math.floor(Math.random() * 89) + 11;
+                let p1 = n1 % 2;
+                let n2;
+                if (isSame) {
+                    do {
+                        n2 = Math.floor(Math.random() * 89) + 11;
+                    } while (n2 === n1 || (n2 % 2) !== p1);
+                } else {
+                    do {
+                        n2 = Math.floor(Math.random() * 89) + 11;
+                    } while ((n2 % 2) === p1);
+                }
+                state.currentTrialData.left = n1.toString();
+                state.currentTrialData.right = n2.toString();
+            } else if (selectedRule === 'prime') {
+                let n1 = Math.floor(Math.random() * 89) + 11;
+                let prime1 = isPrime(n1);
+                let n2;
+                if (isSame) {
+                    do {
+                        n2 = Math.floor(Math.random() * 89) + 11;
+                    } while (n2 === n1 || isPrime(n2) !== prime1);
+                } else {
+                    do {
+                        n2 = Math.floor(Math.random() * 89) + 11;
+                    } while (isPrime(n2) === prime1);
+                }
+                state.currentTrialData.left = n1.toString();
+                state.currentTrialData.right = n2.toString();
+            }
+        }
+
+        function triggerVisualFlash(isCorrect) {
+            const overlay = document.getElementById('flash-overlay');
+            const className = isCorrect ? 'flash-correct' : 'flash-wrong';
+            overlay.classList.add(className);
+            setTimeout(() => overlay.classList.remove(className), 280);
+        }
+
+        function handleLevelChange(direction) {
+            let idx = ALL_LEVELS.indexOf(state.level);
+            if (idx === -1) idx = 0;
+
+            if (direction === 'up') {
+                if (idx < ALL_LEVELS.length - 1) {
+                    state.level = ALL_LEVELS[idx + 1];
+                } else {
+                    state.level += 1;
+                }
+            } else if (direction === 'down') {
+                if (idx > 0) {
+                    state.level = ALL_LEVELS[idx - 1];
+                }
+            }
+
+            // Continuously track peak levels
+            if (state.level > state.sessionPeakLevel) state.sessionPeakLevel = state.level;
+            if (state.level > state.maxLevelReached) {
+                state.maxLevelReached = state.level;
+                saveStorage();
+            }
+
+            statLevel.textContent = state.level;
+        }
+
+        function handleUserChoice(userGuessedSame) {
+            if (state.phase !== 'stimulus' || state.isPaused || state.inputLocked) return;
+            state.inputLocked = true;
+            clearTimers();
+
+            const timedOut = (userGuessedSame === null);
+            let targetIsSame = state.currentTrialData.isSame;
+            if (state.currentTrialData.isInverted) targetIsSame = !targetIsSame;
+            const correct = !timedOut && (userGuessedSame === targetIsSame);
+
+            state.totalCount++;
+
+            if (correct) {
+                state.correctCount++;
+                state.consecutiveCorrect++;
+                state.consecutiveErrors = 0;
+                playTone(true); triggerVisualFlash(true);
+            } else {
+                state.consecutiveErrors++;
+                state.consecutiveCorrect = 0;
+                playTone(false); triggerVisualFlash(false);
+            }
+
+            statAcc.textContent = `${Math.round((state.correctCount / state.totalCount) * 100)}%`;
+
+            if (state.settings.progressionMode === 'adaptive') {
+                if (state.consecutiveCorrect >= state.settings.adaptiveUpThreshold) {
+                    handleLevelChange('up');
+                    state.consecutiveCorrect = 0;
+                }
+                if (state.consecutiveErrors >= state.settings.adaptiveDownThreshold) {
+                    handleLevelChange('down');
+                    state.consecutiveErrors = 0;
+                }
+            } else if (state.settings.progressionMode === 'normal') {
+                if (state.consecutiveErrors >= 3) {
+                    handleLevelChange('down');
+                    state.consecutiveErrors = 0;
+                }
+            }
+
+            state.transitionTimeout = setTimeout(() => nextTrial(), 520);
+        }
+
+        sameBtn.addEventListener('click', () => handleUserChoice(true));
+        diffBtn.addEventListener('click', () => handleUserChoice(false));
+        readyBtn.addEventListener('click', advanceToStimulus);
+
+        function endSession() {
+            clearTimers();
+            clearInterval(state.globalTimerInterval);
+            state.phase = 'dashboard';
+            btnPause.classList.add('hidden');
+            trainingContainer.classList.add('hidden');
+            pauseScreen.classList.add('hidden');
+
+            const errors = state.totalCount - state.correctCount;
+            let levelMessage = `Ending Level: <strong>${state.level}</strong>`;
+
+            if (state.settings.progressionMode === 'normal') {
+                const acc = state.totalCount > 0 ? (state.correctCount / state.totalCount) : 0;
+                if (acc >= 0.91) {
+                    let oldLevel = state.level;
+                    handleLevelChange('up');
+                    if (state.level > oldLevel) {
+                        levelMessage = `Ending Level: <strong>${state.level}</strong> <span style="color:var(--success); font-weight:bold;">(Level Up!)</span>`;
+                    }
+                }
+            }
+
+            // Double check peak levels
+            if (state.level > state.sessionPeakLevel) state.sessionPeakLevel = state.level;
+            if (state.sessionPeakLevel > state.maxLevelReached) state.maxLevelReached = state.sessionPeakLevel;
+
+            const finalAcc = state.totalCount > 0 ? Math.round((state.correctCount / state.totalCount) * 100) : 0;
+
+            // Store Session Log in History
+            if (!state.lifetimeStats.history) state.lifetimeStats.history = [];
+            const d = new Date();
+            const dateStr = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+
+            state.lifetimeStats.history.push({
+                dateStr: dateStr,
+                mode: state.settings.sessionMode,
+                trials: state.totalCount,
+                accuracy: finalAcc,
+                peakLevel: state.sessionPeakLevel
+            });
+
+            state.lifetimeStats.totalSessions++;
+            state.lifetimeStats.totalTrials += state.totalCount;
+            state.lifetimeStats.totalCorrect += state.correctCount;
+
+            const today = getTodayKey();
+            state.lifetimeStats.dailyLogs[today] = (state.lifetimeStats.dailyLogs[today] || 0) + 1;
+            saveStorage();
+            MB.end({ completed: state.settings.sessionMode === 'trials' ? state.totalCount >= 32 : state.timeElapsedSeconds >= state.settings.sessionMinutes * 60,
+                     level: state.level, meta: { accuracy: finalAcc, trials: state.totalCount, peakLevel: state.sessionPeakLevel, mode: state.settings.sessionMode } });
+
+            summaryStatsText.innerHTML = `Great execution on high-speed semantic retrieval.<br><br>Accuracy: <strong>${finalAcc}%</strong> (${errors} errors across ${state.totalCount} trials)<br>${levelMessage}<br>Peak Level Achieved: <strong style="color:var(--accent);">${state.sessionPeakLevel}</strong><br>Lifetime Highest Peak: <strong style="color:var(--accent);">${state.maxLevelReached}</strong>`;
+            summaryModal.classList.remove('hidden');
+        }
+
+        loadStorage();
+    </script>
+</body>
+</html>

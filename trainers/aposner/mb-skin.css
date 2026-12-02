@@ -1,0 +1,44 @@
+/* Mindbuilding's look ("The Ascent") over aPOSNER's own styles.
+   Only colours, fonts and shapes change; the task is untouched. */
+:root {
+  --bg: #0E1116;
+  --bg-2: #0E1116;
+  --panel: #161B22;
+  --panel-hi: #1F2630;
+  --ink: #E9ECF1;
+  --ink-strong: #FFFFFF;
+  --muted: #9AA4B2;
+  --accent: #E8A33D;
+  --accent-2: #F3BD66;
+  --accent-rgb: 232, 163, 61;
+  --accent-ink: #14100A;
+  --ok: #E8A33D;
+  --ok-soft: rgba(232, 163, 61, .16);
+  --bad: #E5675A;
+  --bad-soft: rgba(229, 103, 90, .14);
+  --line: #2E3644;
+  --line-soft: #262D38;
+  --tile: #161B22;
+  --edge: #2E3644;
+  --center: #E8A33D;
+  --center-ink: #14100A;
+  --dot: #262D38;
+  --mono: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+body { background: var(--bg); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+h1 { font-family: 'Space Grotesk', Inter, system-ui, sans-serif; letter-spacing: .02em; text-transform: none; font-size: 24px; font-weight: 700; }
+h2 { letter-spacing: .14em; }
+
+/* Rounded, card-like surfaces */
+.card, .kpi { border-radius: 16px; border-color: var(--line-soft); }
+label.f input, label.f select { border-radius: 12px; min-height: 44px; }
+.btn { border-radius: 12px; letter-spacing: .06em; min-height: 44px; }
+.btn.primary { font-weight: 700; }
+.mini { border-radius: 10px; }
+.tile { border-radius: 18px; }
+.center { border-radius: 18px; font-family: 'Space Grotesk', Inter, system-ui, sans-serif; }
+.barwrap, .bar { border-radius: 2px; }
+.dots i { border-radius: 50%; }
+.stat .val, .kpi .val { font-family: 'Space Grotesk', Inter, system-ui, sans-serif; }

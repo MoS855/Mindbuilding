@@ -1,12 +1,12 @@
 // Mindbuilding shell: screens, navigation, login and settings.
-import * as supa from './supa.js?v=1.3';
-import * as store from './store.js?v=1.3';
-import * as tracker from './tracker.js?v=1.3';
-import { TRAINERS, byId } from './registry.js?v=1.3';
-import { trailHTML, layoutTrails } from './trail.js?v=1.3';
-import { fmtMinutes, fmtClock, fmtTime, fmtDate, esc, clamp, dayKey, parseDay } from './util.js?v=1.3';
+import * as supa from './supa.js?v=2.0';
+import * as store from './store.js?v=2.0';
+import * as tracker from './tracker.js?v=2.0';
+import { TRAINERS, byId } from './registry.js?v=2.0';
+import { trailHTML, layoutTrails } from './trail.js?v=2.0';
+import { fmtMinutes, fmtClock, fmtTime, fmtDate, esc, clamp, dayKey, parseDay } from './util.js?v=2.0';
 
-const VERSION = '1.3 · stage 1';
+const VERSION = '2.0 · stage 2';
 const app = document.getElementById('app');
 
 // ---------- icons (inline, stroke) ----------
@@ -291,6 +291,9 @@ function viewCredits() {
     <div class="card prose" style="margin-top:14px">
       <p style="margin-top:0">Mindbuilding is a private, non-commercial app. Its trainers are restyled versions of tasks made by other people, used with credit.</p>
       <p><b>Executive N-back</b> — rules, timing and adaptive protocol from <a href="https://abu-exec-nback.vercel.app/" target="_blank" rel="noopener">Executive N-Back</a>.</p>
+      <p><b>CCT</b> — Cognitive Control Training by scottshadow56, as adapted in the <a href="https://github.com/gagafutzi/mindbuild" target="_blank" rel="noopener">mindbuild</a> collection.</p>
+      <p><b>aPOSNER</b> — by Gagafutzi, from the <a href="https://github.com/gagafutzi/mindbuild" target="_blank" rel="noopener">mindbuild</a> collection.</p>
+      <p><b>Semantic LTMR</b> — by Turpenstein (<a href="https://posner.pages.dev/" target="_blank" rel="noopener">posner.pages.dev</a>).</p>
       <p style="margin-bottom:0">More credits are added as each trainer joins the app.</p>
     </div>
   </main>`;
@@ -327,6 +330,7 @@ function viewLogin(mode = 'signin', message = '') {
 // ---------- play (a trainer inside the app) ----------
 let playCleanup = null;
 let playOpening = false;
+let playId = null;
 
 async function viewPlay(id) {
   const t = byId(id);
@@ -357,6 +361,7 @@ async function viewPlay(id) {
     lb.innerHTML = tracker.isActive() ? '<span class="play-live"></span>training' : 'today here';
   };
   const off = tracker.onTick(tick);
+  playId = t.id;
   playCleanup = () => { off(); tracker.detach(); store.scheduleSync(500); };
 }
 
@@ -370,7 +375,7 @@ function currentRoute() {
 function render() {
   const user = supa.getUser();
   const r = currentRoute();
-  if (r.name !== 'play' && playCleanup) { playCleanup(); playCleanup = null; }
+  if (playCleanup && (r.name !== 'play' || r.arg !== playId)) { playCleanup(); playCleanup = null; playId = null; }
   if (!supa.isConfigured() || !user) { lastHtml = ''; app.innerHTML = viewLogin(loginMode, loginMsg); bindLogin(); return; }
   if (r.name === 'play') {
     lastHtml = '';

@@ -1,11 +1,14 @@
 // Offline support. The app's own files are fetched fresh when online and
 // served from this cache when offline. Supabase calls are never cached.
-const CACHE = 'mindbuilding-v5';
+const CACHE = 'mindbuilding-v6';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/config.js', 'js/supa.js', 'js/store.js', 'js/tracker.js', 'js/trail.js', 'js/registry.js', 'js/util.js', 'js/bridge.js',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'trainers/exec-nback/index.html', 'trainers/exec-nback/exec.css', 'trainers/exec-nback/exec.js',
+  'trainers/cct/index.html', 'trainers/cct/mb-skin.css',
+  'trainers/aposner/index.html', 'trainers/aposner/mb-skin.css',
+  'trainers/semantic-ltmr/index.html', 'trainers/semantic-ltmr/ltmr.css',
 ];
 
 self.addEventListener('install', (e) => {

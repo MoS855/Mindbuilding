@@ -6,6 +6,26 @@
     if (!inApp) return;
     try { window.parent.postMessage(msg, location.origin); } catch (e) { /* ignore */ }
   }
+
+  // Whenever the trainer saves anything, tell the shell (once per burst of
+  // saves), so its progress is copied to your account for your other devices.
+  var savedTimer = null;
+  function savedSoon() {
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(function () { send({ type: 'mb:saved' }); }, 400);
+  }
+  try {
+    var proto = Storage.prototype;
+    ['setItem', 'removeItem', 'clear'].forEach(function (name) {
+      var orig = proto[name];
+      proto[name] = function () {
+        var r = orig.apply(this, arguments);
+        if (this === window.localStorage) savedSoon();
+        return r;
+      };
+    });
+  } catch (e) { /* storage not available */ }
+
   window.MB = {
     inApp: inApp,
     start: function () { send({ type: 'mb:start' }); },
@@ -13,6 +33,6 @@
     resume: function () { send({ type: 'mb:resume' }); },
     level: function (level) { send({ type: 'mb:level', level: level }); },
     end: function (o) { o = o || {}; send({ type: 'mb:end', completed: o.completed !== false, level: o.level, meta: o.meta || {} }); },
-    saved: function () { send({ type: 'mb:saved' }); },
+    saved: savedSoon,
   };
 })();
