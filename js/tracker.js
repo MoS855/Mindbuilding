@@ -1,8 +1,8 @@
 // Times your training. A trainer running inside the app tells the shell when a
 // session starts, pauses, resumes and ends; the shell counts only the time the
 // session is running and the app is on screen, then records it.
-import { uuid, dayKey, deviceLabel, readJSON, writeJSON } from './util.js?v=4.0';
-import * as store from './store.js?v=4.0';
+import { uuid, dayKey, deviceLabel, readJSON, writeJSON } from './util.js?v=5.0';
+import * as store from './store.js?v=5.0';
 
 const ACTIVE_KEY = 'mb.active';
 const MIN_SECONDS = 30; // shorter sessions (accidental taps) are not recorded

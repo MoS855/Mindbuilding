@@ -1,12 +1,14 @@
 // Mindbuilding shell: screens, navigation, login and settings.
-import * as supa from './supa.js?v=4.0';
-import * as store from './store.js?v=4.0';
-import * as tracker from './tracker.js?v=4.0';
-import { TRAINERS, byId } from './registry.js?v=4.0';
-import { trailHTML, layoutTrails } from './trail.js?v=4.0';
-import { fmtMinutes, fmtClock, fmtTime, fmtDate, esc, clamp, dayKey, parseDay } from './util.js?v=4.0';
+import * as supa from './supa.js?v=5.0';
+import * as store from './store.js?v=5.0';
+import * as tracker from './tracker.js?v=5.0';
+import { TRAINERS, byId } from './registry.js?v=5.0';
+import { trailHTML, layoutTrails } from './trail.js?v=5.0';
+import * as insights from './insights.js?v=5.0';
+import { yearCalendarHTML, dayDetailHTML, weeklyBarsHTML, levelChartHTML, bindTips, hideTip } from './charts.js?v=5.0';
+import { fmtMinutes, fmtClock, fmtTime, fmtDate, esc, clamp, dayKey, parseDay, addDays } from './util.js?v=5.0';
 
-const VERSION = '4.0 · all six trainers';
+const VERSION = '5.0 · progress and timeline';
 const app = document.getElementById('app');
 
 // ---------- icons (inline, stroke) ----------
@@ -20,6 +22,13 @@ const I = {
   train: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
   progress: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
   timeline: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ msStart: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+  msHours: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 20l7-12 4 6 3-4 6 10z"/></svg>',
+  msWeek: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>',
+  msStreak: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-2-1-4 0-7z"/></svg>',
+  msLevel: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  prev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  next: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   summit: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#E8A33D" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M16 10V4l3 1.5L16 7"/></svg>',
 };
 
@@ -153,6 +162,7 @@ function viewTrainer(id) {
       <div class="eyebrow">Your climb</div>
       <div class="big-title">${lv.latest != null ? esc(t.levelLabel(lv.latest)) : 'Not started yet'}</div>
       ${trail}
+      ${(() => { const ser = insights.levelSeries(t.id); return ser.length > 1 ? `<div class="eyebrow" style="margin-top:16px">Level over time</div>${levelChartHTML(ser, t)}` : ''; })()}
       <div class="bar-meta"><span>Best: <b>${lv.best != null ? esc(t.levelLabel(lv.best)) : '—'}</b></span><span>${(() => { const n = store.allSessions(t.id).length; return `${n} session${n === 1 ? '' : 's'}`; })()}</span></div>
     </section>
 
@@ -194,38 +204,166 @@ function breakdownSheet() {
   wrap.querySelector('[data-close]').focus();
 }
 
+// ---------- progress ----------
+let progressYear = new Date().getFullYear();
+let selectedDay = null;   // the day picked on the year calendar
+let shareRange = 'all';   // time by trainer: 'all' or '30'
+
+const MS_ICON = { start: 'msStart', first: 'msStart', hours: 'msHours', week: 'msWeek', streak: 'msStreak', level: 'msLevel' };
+const msRow = (m, withDate = false) =>
+  `<div class="ms">${I[MS_ICON[m.kind]] || I.msLevel}<span class="grow">${esc(m.text)}</span>${withDate ? `<span class="ms-date">${esc(parseDay(m.day).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}</span>` : ''}</div>`;
+const longDay = (day) => parseDay(day).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+
+function paceCard() {
+  const p = insights.projection();
+  const s = store.getSettings();
+  if (p.done) {
+    return `<section class="card"><div class="eyebrow">Your pace</div><div class="big-title">Summit reached</div>
+      <p class="note">${fmtMinutes(p.total)} trained, past your ${s.summitHours}-hour summit. Raise the summit in Settings to keep climbing.</p></section>`;
+  }
+  const goalLine = p.goalSummitDate
+    ? `<p class="note">Training your daily goal (${fmtMinutes(p.goalPace)}) every day from today would put the summit around <b>${esc(longDay(p.goalSummitDate))}</b>.</p>` : '';
+  if (!(p.pace > 0)) {
+    return `<section class="card"><div class="eyebrow">Your pace</div><div class="big-title">No recent training</div>
+      <p class="note">Train on a few days and your pace here will show when you reach your next camp and the summit.</p>${goalLine}</section>`;
+  }
+  const span = p.paceSpanDays >= 28 ? 'last 4 weeks' : p.paceSpanDays >= 7 ? `last ${p.paceSpanDays} days` : 'first week';
+  return `<section class="card">
+    <div class="eyebrow">Your pace · ${span}</div>
+    <div class="big-title">${fmtMinutes(p.pace)} <span class="unit">a day</span></div>
+    <div class="pace-rows">
+      ${p.nextCamp ? `<div class="pace-row"><span>Next camp · ${p.nextCamp.hours} h<small>${fmtMinutes(p.nextCamp.remaining)} to go</small></span><b>around ${esc(longDay(p.nextCamp.date))}</b></div>` : ''}
+      <div class="pace-row"><span>Summit · ${s.summitHours} h<small>${fmtMinutes(p.summit - p.total)} to go</small></span><b>around ${esc(longDay(p.summitDate))}</b></div>
+    </div>
+    ${goalLine}
+  </section>`;
+}
+
 function viewProgress() {
   const st = store.streaks();
-  const days = Object.keys(store.minutesByDay()).length;
+  const c = insights.consistency();
+  const years = insights.years();
+  if (!years.includes(progressYear)) progressYear = years[years.length - 1];
+  const cal = insights.yearCalendar(progressYear);
+  const today = dayKey();
+  const sel = selectedDay && selectedDay.startsWith(String(progressYear)) ? selectedDay : (progressYear === new Date().getFullYear() ? today : null);
+  const yi = years.indexOf(progressYear);
+
+  const levelCards = TRAINERS.filter((t) => t.ready).map((t) => {
+    const ser = insights.levelSeries(t.id);
+    if (!ser.length) return '';
+    const firstL = ser[0].level;
+    const lastL = ser[ser.length - 1].level;
+    const diff = lastL - firstL;
+    return `<section class="card level-card">
+      <div class="lc-head"><a href="#/t/${t.id}">${esc(t.name)}</a><span>${diff > 0 ? `up ${diff} since ${esc(parseDay(ser[0].day).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}` : `${ser.length} day${ser.length === 1 ? '' : 's'} recorded`}</span></div>
+      ${levelChartHTML(ser, t)}
+    </section>`;
+  }).join('');
+
+  const share = insights.trainerShare(shareRange === '30' ? { fromDay: addDays(today, -29) } : {});
+  const maxShare = Math.max(1, ...share.rows.map((r) => r.min));
+  const ms = insights.milestones().slice(-3).reverse();
+
   return `<main class="screen">
     <div class="topline"><h1 style="font-size:24px">Progress</h1><a class="icon-btn" href="#/settings" aria-label="Settings">${I.gear}</a></div>
     <div class="grid2" style="margin-top:16px">
       <section class="card stat-card"><div class="eyebrow">Total</div><div class="value">${fmtMinutes(min(store.totalSeconds()))}</div></section>
-      <section class="card stat-card"><div class="eyebrow">Days trained</div><div class="value">${days}</div></section>
-      <section class="card stat-card"><div class="eyebrow">Streak</div><div class="value">${st.current} <small>days</small></div></section>
-      <section class="card stat-card"><div class="eyebrow">Best streak</div><div class="value">${st.best} <small>days</small></div></section>
+      <section class="card stat-card"><div class="eyebrow">Days trained</div><div class="value">${c.activeDays}</div></section>
+      <section class="card stat-card"><div class="eyebrow">Streak</div><div class="value">${st.current} <small>day${st.current === 1 ? '' : 's'}</small></div></section>
+      <section class="card stat-card"><div class="eyebrow">Best streak</div><div class="value">${st.best} <small>day${st.best === 1 ? '' : 's'}</small></div></section>
     </div>
-    <div class="card" style="margin-top:12px"><p class="prose" style="margin:0">The full progress views (levels over time, the year chart of every day you trained, and the projection to your summit) arrive in <b>stage 5</b>, built from the sessions you record from now on.</p></div>
+
+    <div class="section-title"><h2>Towards your summit</h2></div>
+    ${paceCard()}
+
+    <div class="section-title"><h2>Every day</h2><span>${fmtMinutes(cal.total)} · ${cal.days} day${cal.days === 1 ? '' : 's'}${cal.goalDays ? ` · ${cal.goalDays} at goal` : ''}</span></div>
+    <section class="card">
+      <div class="year-head">
+        <button class="icon-btn sm" data-year="${years[yi - 1] ?? ''}" ${yi > 0 ? '' : 'disabled'} aria-label="Previous year">${I.prev}</button>
+        <b>${progressYear}</b>
+        <button class="icon-btn sm" data-year="${years[yi + 1] ?? ''}" ${yi < years.length - 1 ? '' : 'disabled'} aria-label="Next year">${I.next}</button>
+      </div>
+      ${yearCalendarHTML(cal, sel)}
+      ${sel ? dayDetailHTML(insights.dayDetail(sel)) : '<div class="day-detail note">Tap a day to see what you trained.</div>'}
+    </section>
+
+    <div class="section-title"><h2>Weeks</h2><span>Last 12</span></div>
+    <section class="card">
+      ${weeklyBarsHTML(insights.weeks(12))}
+      <div class="stat-row3">
+        <div class="mini"><div class="k">Days trained, last 30</div><div class="v">${c.active30}<small> / 30</small></div></div>
+        <div class="mini"><div class="k">Weekly goal reached</div><div class="v">${c.weeksMet}<small> of ${c.weeksCounted} wk${c.weeksCounted === 1 ? '' : 's'}</small></div></div>
+        <div class="mini"><div class="k">Average training day</div><div class="v">${fmtMinutes(c.avgPerActiveDay)}</div></div>
+      </div>
+    </section>
+
+    <div class="section-title"><h2>Levels over time</h2><span>Level you ended each day on</span></div>
+    ${levelCards || '<div class="card"><p class="note" style="margin:0">Each trainer\'s level will be charted here after your first sessions.</p></div>'}
+
+    <div class="section-title"><h2>Time by trainer</h2>
+      <div class="seg" role="group" aria-label="Range"><button data-share="30" class="${shareRange === '30' ? 'on' : ''}" aria-pressed="${shareRange === '30'}">30 days</button><button data-share="all" class="${shareRange === 'all' ? 'on' : ''}" aria-pressed="${shareRange === 'all'}">All time</button></div>
+    </div>
+    <section class="card">
+      ${share.rows.map((r) => `<div class="hbar"><div class="lbl">${esc(r.t.short)}</div><div class="track"><i style="width:${(r.min / maxShare) * 100}%"></i></div><div class="val">${fmtMinutes(r.min)}${share.total > 0 ? ` <small>${Math.round((r.min / share.total) * 100)}%</small>` : ''}</div></div>`).join('')}
+    </section>
+
+    <div class="section-title"><h2>Latest milestones</h2><a href="#/timeline/milestones" class="link">All ›</a></div>
+    ${ms.length ? ms.map((m) => msRow(m, true)).join('') : '<div class="card"><p class="note" style="margin:0">Milestones (camps, streaks, weekly goals, new levels) appear as you train.</p></div>'}
   </main>${nav('progress')}`;
 }
 
-function viewTimeline() {
-  const list = store.allSessions().slice(0, 300);
+// ---------- timeline ----------
+let tlDays = 30; // how many training days are shown
+
+function viewTimeline(filter) {
+  const all = store.allSessions();
+  const usedTrainers = TRAINERS.filter((t) => all.some((s) => s.trainer === t.id));
+  const mode = filter === 'milestones' ? 'milestones' : byId(filter) ? filter : 'all';
+  const sessions = mode === 'all' ? all : mode === 'milestones' ? [] : all.filter((s) => s.trainer === mode);
+  let ms = insights.milestones();
+  if (mode !== 'all' && mode !== 'milestones') ms = ms.filter((m) => m.trainer === mode);
+  const msByDay = {};
+  for (const m of [...ms].reverse()) (msByDay[m.day] = msByDay[m.day] || []).push(m); // newest first, like the sessions
+
+  const chips = `<div class="chips" role="navigation" aria-label="Filter">
+    <a class="chip ${mode === 'all' ? 'on' : ''}" href="#/timeline">All</a>
+    <a class="chip ${mode === 'milestones' ? 'on' : ''}" href="#/timeline/milestones">Milestones</a>
+    ${usedTrainers.map((t) => `<a class="chip ${mode === t.id ? 'on' : ''}" href="#/timeline/${t.id}">${esc(t.short)}</a>`).join('')}
+  </div>`;
+
+  // Days to show, newest first
+  const days = [...new Set([...sessions.map((s) => s.day), ...Object.keys(msByDay)])].sort().reverse();
+  const shown = days.slice(0, tlDays);
+  const byDay = {};
+  for (const s of sessions) (byDay[s.day] = byDay[s.day] || []).push(s);
+  const monthTotals = {};
+  for (const s of sessions) monthTotals[s.day.slice(0, 7)] = (monthTotals[s.day.slice(0, 7)] || 0) + s.duration_sec / 60;
+
   let html = '';
-  let cur = null;
-  for (const s of list) {
-    if (s.day !== cur) {
-      if (cur) html += '</div></div>';
-      cur = s.day;
-      const dayMin = list.filter((x) => x.day === s.day).reduce((a, x) => a + x.duration_sec, 0) / 60;
-      html += `<div class="day-head">${parseDay(s.day).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })} · ${fmtMinutes(dayMin)}</div><div class="card" style="padding:4px 16px"><div class="list">`;
+  let curMonth = null;
+  for (const day of shown) {
+    const mk = day.slice(0, 7);
+    if (mk !== curMonth) {
+      curMonth = mk;
+      const name = parseDay(`${mk}-01`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      html += `<div class="month-head">${esc(name)}${mode !== 'milestones' ? `<span>${fmtMinutes(monthTotals[mk] || 0)}</span>` : ''}</div>`;
     }
-    html += sessionItem(s, true);
+    const list = byDay[day] || [];
+    const dayMin = list.reduce((a, x) => a + x.duration_sec, 0) / 60;
+    html += `<div class="day-head">${esc(parseDay(day).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }))}${list.length ? ` · ${fmtMinutes(dayMin)}` : ''}</div>`;
+    html += (msByDay[day] || []).map((m) => msRow(m)).join('');
+    if (list.length) html += `<div class="card" style="padding:4px 16px"><div class="list">${list.map((s) => sessionItem(s, true)).join('')}</div></div>`;
   }
-  if (cur) html += '</div></div>';
+  const more = days.length > shown.length
+    ? `<button class="btn btn-ghost btn-block" style="margin-top:18px" data-more>Show earlier (${days.length - shown.length} more day${days.length - shown.length === 1 ? '' : 's'})</button>` : '';
+  const empty = mode === 'milestones'
+    ? '<div class="empty">Milestones (camps, streaks, weekly goals, new levels) appear here as you train.</div>'
+    : '<div class="empty">No sessions yet. Every session you finish, on any device, lands here.</div>';
   return `<main class="screen">
     <div class="topline"><h1 style="font-size:24px">Timeline</h1><a class="icon-btn" href="#/settings" aria-label="Settings">${I.gear}</a></div>
-    ${list.length ? html : '<div class="empty">No sessions yet. Every session you finish, on any device, lands here.</div>'}
+    ${all.length ? chips : ''}
+    ${shown.length ? html + more : empty}
   </main>${nav('timeline')}`;
 }
 
@@ -386,11 +524,12 @@ function render() {
   }
   const views = {
     path: viewPath, train: viewTrain, t: () => viewTrainer(r.arg), progress: viewProgress,
-    timeline: viewTimeline, settings: viewSettings, credits: viewCredits,
+    timeline: () => viewTimeline(r.arg), settings: viewSettings, credits: viewCredits,
   };
   const html = (views[r.name] || viewNotFound)();
   if (html === lastHtml && app.querySelector('.screen, .login')) return; // nothing changed: leave the screen alone
   lastHtml = html;
+  hideTip();
   app.innerHTML = html;
   layoutTrails(app);
   if (r.name === 'settings') bindSettings();
@@ -457,6 +596,18 @@ function bindSettings() {
     toast('Goals saved');
   });
 }
+
+app.addEventListener('click', (e) => {
+  const day = e.target.closest('[data-day]');
+  if (day) { selectedDay = day.dataset.day; render(); return; }
+  const yr = e.target.closest('[data-year]');
+  if (yr && yr.dataset.year) { progressYear = Number(yr.dataset.year); selectedDay = null; render(); return; }
+  const sh = e.target.closest('[data-share]');
+  if (sh) { shareRange = sh.dataset.share; render(); return; }
+  if (e.target.closest('[data-more]')) { tlDays += 30; render(); }
+});
+window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#/timeline')) tlDays = 30; });
+bindTips();
 
 app.addEventListener('click', async (e) => {
   const a = e.target.closest('[data-action]');
