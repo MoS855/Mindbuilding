@@ -77,8 +77,8 @@
         </select>
         <input class="input" id="responseImageURL" type="url" placeholder="Image address (https://…)" style="display:none;margin-top:8px">
       </div>
-      <div class="slider-field"><div class="slider-head"><label for="blocksPerSession">Blocks per session</label><b id="blocksValue">20</b></div>
-        <input type="range" id="blocksPerSession" min="1" max="50" value="20"><span class="hint">Each block has 20 scored items with 6 targets.</span></div>
+      <div class="slider-field"><div class="slider-head"><label for="sessionMinutes">Session length</label><b id="minutesValue">15 min</b></div>
+        <input type="range" id="sessionMinutes" min="5" max="30" step="1" value="15"><span class="hint">The session ends after the last full block that fits in this time. Pauses don't count.</span></div>
       <div class="toggle-row"><span><b>Feedback</b><small>Correct, false alarm and miss signals</small></span><button type="button" class="switch" id="feedbackToggleSetting" role="switch" aria-checked="true" aria-label="Feedback"></button></div>
       <div class="toggle-row" id="soundSettingGroup"><span><b>Sound effects</b><small>Only when feedback is on</small></span><button type="button" class="switch" id="soundToggleSetting" role="switch" aria-checked="true" aria-label="Sound effects"></button></div>
       <button class="btn btn-ghost btn-sm" id="resetStudyBtn" type="button" style="margin-top:6px">Reset to study settings</button>
@@ -113,7 +113,8 @@
       <p>For each item: what was shown N positions ago? What comes right after it in its sequence? If the current item is that next one, press. If not, do nothing.</p>
       <p><b>2-back, Days:</b> MON → FRI → TUE = press (Tuesday follows Monday). MON → FRI → MON = do nothing: it matches the item 2 back, but that is not a target here.</p>
       <p><b>The study protocol.</b> After each block: 19–20 correct → N goes up by 1; 16–18 → N stays; 15 or fewer → N goes down by 1 (minimum 1). Each block has N warm-up items (not scored), then 20 scored decisions with exactly 6 targets. Correctly holding back on a non-target counts as correct. You can still answer while the response symbol is showing.</p>
-      <p style="margin-bottom:0">The original study used 20 blocks per session. Research on n-back training finds reliable gains on the trained task; transfer to everyday abilities is still debated.</p>
+      <p><b>Session length.</b> You choose 5 to 30 minutes. Blocks always run to the end so scoring stays exact; a new block only starts if it can finish within your time. Your stats and history update when a session finishes.</p>
+      <p style="margin-bottom:0">The original study used 20 blocks per session (about 30 minutes at the default pace). Research on n-back training finds reliable gains on the trained task; transfer to everyday abilities is still debated.</p>
     </div>
   </details>
 </main>
@@ -122,6 +123,7 @@
 <main id="gameArea" class="game hidden" aria-label="Session">
   <div class="game-top">
     <div class="game-stat"><span>Block</span><b id="blockNum">0</b></div>
+    <div class="game-stat"><span>Time left</span><b id="timeLeft">--</b></div>
     <div class="game-stat"><span>Trial</span><b id="trialNum">0/20</b></div>
     <div class="nback-indicator" id="nbackIndicator"><span id="nbackIndicatorValue">2-back</span></div>
     <div class="game-stat"><span>Score</span><b id="score">0</b></div>

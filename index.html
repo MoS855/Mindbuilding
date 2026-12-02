@@ -3,164 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Executive N-back · Mindbuilding</title>
+  <title>Mindbuilding</title>
+  <meta name="theme-color" content="#0E1116">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mindbuilding">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="../../css/app.css">
-  <link rel="stylesheet" href="exec.css">
-  <script src="../../js/bridge.js"></script>
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-
-<!-- ============ MENU ============ -->
-<main id="mainMenu" class="tr-screen">
-  <section class="card">
-    <div class="eyebrow">Current level</div>
-    <div class="big-title" id="nHeadline">2-back</div>
-    <div class="bar-meta"><span id="lastSessionBadge">Last session: —</span><span id="modesSummary"></span></div>
-    <button class="btn btn-primary btn-block" id="startBtn" style="margin-top:16px">Start session</button>
-  </section>
-
-  <section class="card rule-card">
-    <div class="eyebrow">The rule</div>
-    <p id="ruleText" class="rule-text"></p>
-    <p id="ruleExample" class="rule-example"></p>
-  </section>
-
-  <section class="card">
-    <div class="eyebrow" style="margin-bottom:6px">Training modes</div>
-    <p class="hint-line">Turn on one or more. Mixed modes each answer with their own key. Tapping the game area also answers.</p>
-    <div class="modes" id="modes">
-      <div class="mode-item" data-mode="days">
-        <button class="mode-toggle" type="button" aria-pressed="true"><span class="check" aria-hidden="true"></span><span><b>Days</b><small>MON → TUE → … → SUN</small></span></button>
-        <div class="mode-controls">
-          <div class="segmented mode-pres" data-mode="days" role="group" aria-label="Days presentation"><button type="button" class="pres-btn" data-mode="days" data-pres="visual">Visual</button><button type="button" class="pres-btn" data-mode="days" data-pres="auditory">Spoken</button></div>
-          <button class="mode-key" type="button" data-mode="days" aria-label="Response key for Days">J</button>
-        </div>
-      </div>
-      <div class="mode-item" data-mode="months">
-        <button class="mode-toggle" type="button" aria-pressed="true"><span class="check" aria-hidden="true"></span><span><b>Months</b><small>JAN → FEB → … → DEC</small></span></button>
-        <div class="mode-controls">
-          <div class="segmented mode-pres" data-mode="months" role="group" aria-label="Months presentation"><button type="button" class="pres-btn" data-mode="months" data-pres="visual">Visual</button><button type="button" class="pres-btn" data-mode="months" data-pres="auditory">Spoken</button></div>
-          <button class="mode-key" type="button" data-mode="months" aria-label="Response key for Months">K</button>
-        </div>
-      </div>
-      <div class="mode-item" data-mode="alphabet">
-        <button class="mode-toggle" type="button" aria-pressed="true"><span class="check" aria-hidden="true"></span><span><b>Alphabet</b><small>A → B → … → Z</small></span></button>
-        <div class="mode-controls">
-          <div class="segmented mode-pres" data-mode="alphabet" role="group" aria-label="Alphabet presentation"><button type="button" class="pres-btn" data-mode="alphabet" data-pres="visual">Visual</button><button type="button" class="pres-btn" data-mode="alphabet" data-pres="auditory">Spoken</button></div>
-          <button class="mode-key" type="button" data-mode="alphabet" aria-label="Response key for Alphabet">S</button>
-        </div>
-      </div>
-      <div class="mode-item" data-mode="shapes">
-        <button class="mode-toggle" type="button" aria-pressed="true"><span class="check" aria-hidden="true"></span><span><b>Shapes</b><small>Circle → Square → Triangle → Diamond → Pentagon → Hexagon → Star → Cross</small></span></button>
-        <div class="mode-controls">
-          <div class="segmented mode-pres" data-mode="shapes" role="group" aria-label="Shapes presentation"><button type="button" class="pres-btn" data-mode="shapes" data-pres="visual">Visual</button><button type="button" class="pres-btn" data-mode="shapes" data-pres="auditory">Spoken</button></div>
-          <button class="mode-key" type="button" data-mode="shapes" aria-label="Response key for Shapes">D</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <details class="card fold">
-    <summary><span class="eyebrow">Session settings</span></summary>
-    <div class="fold-body">
-      <div class="slider-field"><div class="slider-head"><label for="nLevel">N-back level</label><b id="nValue">2-back</b></div>
-        <input type="range" id="nLevel" min="1" max="50" value="2"><span class="hint">Starts here and adapts after every block.</span></div>
-      <div class="slider-field"><div class="slider-head"><label for="stimulusDuration">Stimulus duration</label><b id="durationValue">1500 ms</b></div>
-        <input type="range" id="stimulusDuration" min="300" max="5000" step="100" value="1500"><span class="hint">How long each item stays on screen.</span></div>
-      <div class="slider-field"><div class="slider-head"><label for="isiDuration">Response window after each item</label><b id="isiValue">2500 ms</b></div>
-        <input type="range" id="isiDuration" min="100" max="25000" step="100" value="2500"><span class="hint">How long the response symbol stays visible before the next item.</span></div>
-      <div class="field"><label for="responseVisual">Response symbol</label>
-        <select class="input" id="responseVisual">
-          <option value="cross">Fixation cross (+)</option><option value="dot">Filled dot</option><option value="ring">Ring</option>
-          <option value="star">Star</option><option value="diamond">Diamond</option><option value="blank">Blank screen</option><option value="custom">Custom image…</option>
-        </select>
-        <input class="input" id="responseImageURL" type="url" placeholder="Image address (https://…)" style="display:none;margin-top:8px">
-      </div>
-      <div class="slider-field"><div class="slider-head"><label for="blocksPerSession">Blocks per session</label><b id="blocksValue">20</b></div>
-        <input type="range" id="blocksPerSession" min="1" max="50" value="20"><span class="hint">Each block has 20 scored items with 6 targets.</span></div>
-      <div class="toggle-row"><span><b>Feedback</b><small>Correct, false alarm and miss signals</small></span><button type="button" class="switch" id="feedbackToggleSetting" role="switch" aria-checked="true" aria-label="Feedback"></button></div>
-      <div class="toggle-row" id="soundSettingGroup"><span><b>Sound effects</b><small>Only when feedback is on</small></span><button type="button" class="switch" id="soundToggleSetting" role="switch" aria-checked="true" aria-label="Sound effects"></button></div>
-      <button class="btn btn-ghost btn-sm" id="resetStudyBtn" type="button" style="margin-top:6px">Reset to study settings</button>
-    </div>
-  </details>
-
-  <details class="card fold">
-    <summary><span class="eyebrow">Stats &amp; history</span></summary>
-    <div class="fold-body">
-      <div class="mini-stats">
-        <div><b id="telSessions">0</b><span>Sessions</span></div>
-        <div><b id="telBlocks">0</b><span>Blocks</span></div>
-        <div><b id="telAccuracy">--</b><span>Avg accuracy</span></div>
-        <div><b id="telBestN">--</b><span>Best N</span></div>
-        <div><b id="telStreak">0</b><span>Best streak</span></div>
-        <div><b id="telTime">0m</b><span>Total time</span></div>
-      </div>
-      <div class="chart-title">Recent block scores</div>
-      <div class="chart" id="performanceChart"></div>
-      <div class="chart-title">Highest N per session</div>
-      <div class="chart" id="maxNChart"></div>
-      <div class="chart-labels" id="maxNChartLabels"></div>
-      <div class="chart-title">Session history</div>
-      <div id="historyList"></div>
-      <button class="btn btn-danger btn-sm" id="clearDataBtn" type="button" style="margin-top:12px">Clear progress data</button>
-    </div>
-  </details>
-
-  <details class="card fold">
-    <summary><span class="eyebrow">How it works</span></summary>
-    <div class="fold-body prose">
-      <p>For each item: what was shown N positions ago? What comes right after it in its sequence? If the current item is that next one, press. If not, do nothing.</p>
-      <p><b>2-back, Days:</b> MON → FRI → TUE = press (Tuesday follows Monday). MON → FRI → MON = do nothing: it matches the item 2 back, but that is not a target here.</p>
-      <p><b>The study protocol.</b> After each block: 19–20 correct → N goes up by 1; 16–18 → N stays; 15 or fewer → N goes down by 1 (minimum 1). Each block has N warm-up items (not scored), then 20 scored decisions with exactly 6 targets. Correctly holding back on a non-target counts as correct. You can still answer while the response symbol is showing.</p>
-      <p style="margin-bottom:0">The original study used 20 blocks per session. Research on n-back training finds reliable gains on the trained task; transfer to everyday abilities is still debated.</p>
-    </div>
-  </details>
-</main>
-
-<!-- ============ GAME ============ -->
-<main id="gameArea" class="game hidden" aria-label="Session">
-  <div class="game-top">
-    <div class="game-stat"><span>Block</span><b id="blockNum">0</b></div>
-    <div class="game-stat"><span>Trial</span><b id="trialNum">0/20</b></div>
-    <div class="nback-indicator" id="nbackIndicator"><span id="nbackIndicatorValue">2-back</span></div>
-    <div class="game-stat"><span>Score</span><b id="score">0</b></div>
-    <div class="game-stat in-session-hide"><span>Accuracy</span><b id="accuracy">--</b></div>
-    <div class="game-stat in-session-hide"><span>Streak</span><b id="streak">0</b></div>
-  </div>
-
-  <div class="stage">
-    <svg class="ring" viewBox="0 0 220 220" aria-hidden="true"><circle class="ring-bg" cx="110" cy="110" r="100"/><circle class="ring-fg" id="progressCircle" cx="110" cy="110" r="100"/></svg>
-    <div class="stimulus" id="stimulus" aria-live="off"></div>
-    <div class="response-visual" id="responseVisualDisplay" aria-hidden="true"></div>
-  </div>
-  <div class="feedback" id="feedback" role="status"></div>
-  <div class="combo in-session-hide" id="comboDisplay"><b id="comboValue">0</b> in a row</div>
-
-  <div class="game-foot">
-    <div class="active-keys" id="activeKeys"></div>
-    <p class="tap-note">Tap anywhere here to answer</p>
-    <div class="game-buttons">
-      <button class="btn btn-ghost btn-sm" id="pauseBtn" type="button">Pause</button>
-      <button class="btn btn-ghost btn-sm" id="quitBtn" type="button">End session</button>
-    </div>
-  </div>
-</main>
-
-<!-- ============ SUMMARY ============ -->
-<main id="summaryCard" class="tr-screen hidden">
-  <section class="card" style="text-align:center">
-    <div class="eyebrow">Session complete</div>
-    <div class="summary-grid">
-      <div><b id="finalN">0</b><span>Final N</span></div>
-      <div><b id="finalScore">0</b><span>Score</span></div>
-      <div><b id="finalAccuracy">0%</b><span>Accuracy</span></div>
-    </div>
-    <button class="btn btn-primary btn-block" id="restartBtn" type="button">Train again</button>
-    <button class="btn btn-ghost btn-block" id="menuBtn" type="button" style="margin-top:8px">Back to menu</button>
-  </section>
-</main>
-
-<script src="exec.js"></script>
+  <div id="app"><main class="login"><p class="prose">Loading…</p></main></div>
+  <noscript><p style="padding:24px">Mindbuilding needs JavaScript turned on.</p></noscript>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

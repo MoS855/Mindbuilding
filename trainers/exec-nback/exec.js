@@ -111,7 +111,8 @@ const telemetry = new Telemetry();
 const state = {
   nLevel: 2, stimulusDuration: 1500, isiDuration: 2500,
   responseVisual: 'cross', responseImageURL: '',
-  blocksPerSession: 20, targetsPerBlock: 6,
+  blocksPerSession: 20, targetsPerBlock: 6, sessionMinutes: 15,
+  activeMs: 0, segStart: null, clockTimer: null,
   activeModes: ['days', 'months', 'alphabet', 'shapes'],
   modeKeys: { days: 'j', months: 'k', alphabet: 's', shapes: 'd' },
   modePresentation: { days: 'visual', months: 'visual', alphabet: 'visual', shapes: 'visual' },
@@ -131,7 +132,7 @@ const els = {
   stimulusDuration: $('stimulusDuration'), durationValue: $('durationValue'),
   isiDuration: $('isiDuration'), isiValue: $('isiValue'),
   responseVisualDisplay: $('responseVisualDisplay'), responseVisualSelect: $('responseVisual'), responseImageURL: $('responseImageURL'),
-  blocksPerSession: $('blocksPerSession'), blocksValue: $('blocksValue'),
+  sessionMinutes: $('sessionMinutes'), minutesValue: $('minutesValue'), timeLeft: $('timeLeft'),
   feedbackToggleSetting: $('feedbackToggleSetting'), soundToggleSetting: $('soundToggleSetting'), soundSettingGroup: $('soundSettingGroup'),
   blockNum: $('blockNum'), trialNum: $('trialNum'), score: $('score'), accuracy: $('accuracy'), streak: $('streak'),
   stimulus: $('stimulus'), feedback: $('feedback'), progressCircle: $('progressCircle'),
@@ -246,8 +247,15 @@ function updateProgressRing(progress) {
   els.progressCircle.style.strokeDashoffset = c * (1 - progress);
 }
 
+// Active session time (pauses excluded) and the chosen limit.
+function elapsedMs() { return state.activeMs + (state.segStart ? Date.now() - state.segStart : 0); }
+function limitMs() { return state.sessionMinutes * 60000; }
+function blockEstimateMs() { return (state.nLevel + 20) * (state.stimulusDuration + state.isiDuration) + 2700; }
+function fmtLeft(ms) { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; }
+
 function updateStats() {
-  els.blockNum.textContent = `${state.blockNumber}/${state.blocksPerSession}`;
+  els.blockNum.textContent = state.blockNumber;
+  els.timeLeft.textContent = state.isRunning ? fmtLeft(limitMs() - elapsedMs()) : '--';
   els.trialNum.textContent = `${state.scoredCount}/20`;
   els.score.textContent = state.totalScore;
   els.streak.textContent = state.currentStreak;
@@ -301,7 +309,7 @@ function saveSettings() {
   const settings = {
     v: 3, nLevel: state.nLevel, stimulusDuration: state.stimulusDuration, isiDuration: state.isiDuration,
     responseVisual: state.responseVisual, responseImageURL: state.responseImageURL,
-    blocksPerSession: state.blocksPerSession, targetsPerBlock: state.targetsPerBlock,
+    blocksPerSession: state.blocksPerSession, targetsPerBlock: state.targetsPerBlock, sessionMinutes: state.sessionMinutes,
     activeModes: state.activeModes, modeKeys: state.modeKeys, modePresentation: state.modePresentation,
     lastSessionN: state.lastSessionN, feedbackEnabled: state.feedbackEnabled, soundEnabled: audio.enabled,
   };
@@ -321,6 +329,7 @@ function loadSettings() {
     if (s.responseImageURL !== undefined) state.responseImageURL = s.responseImageURL;
     if (s.blocksPerSession) state.blocksPerSession = s.blocksPerSession;
     if (s.targetsPerBlock) state.targetsPerBlock = s.targetsPerBlock;
+    if (s.sessionMinutes) state.sessionMinutes = Math.min(30, Math.max(5, s.sessionMinutes));
     if (s.activeModes && s.activeModes.length > 0) state.activeModes = s.activeModes;
     if (s.modeKeys) state.modeKeys = { ...state.modeKeys, ...s.modeKeys };
     if (s.modePresentation) state.modePresentation = { ...state.modePresentation, ...s.modePresentation };
@@ -342,8 +351,8 @@ function applySettingsToUI() {
   els.responseVisualSelect.value = state.responseVisual;
   els.responseImageURL.value = state.responseImageURL;
   els.responseImageURL.style.display = state.responseVisual === 'custom' ? 'block' : 'none';
-  els.blocksPerSession.value = state.blocksPerSession;
-  els.blocksValue.textContent = state.blocksPerSession;
+  els.sessionMinutes.value = state.sessionMinutes;
+  els.minutesValue.textContent = `${state.sessionMinutes} min`;
   setSwitch(els.feedbackToggleSetting, state.feedbackEnabled);
   setSwitch(els.soundToggleSetting, audio.enabled);
   els.soundSettingGroup.style.opacity = state.feedbackEnabled ? '1' : '0.4';
@@ -386,6 +395,9 @@ function startSession() {
   state.blockNumber = 0; state.totalScore = 0; state.totalTrials = 0; state.totalCorrect = 0;
   state.blockScores = []; state.currentStreak = 0; state.bestStreak = 0;
   state.sessionStartTime = Date.now();
+  state.activeMs = 0; state.segStart = Date.now();
+  clearInterval(state.clockTimer);
+  state.clockTimer = setInterval(() => { if (state.isRunning) els.timeLeft.textContent = fmtLeft(limitMs() - elapsedMs()); }, 500);
   state.sessionMaxN = state.nLevel;
   document.body.classList.add('session-active');
   els.mainMenu.classList.add('hidden'); els.summaryCard.classList.add('hidden');
@@ -399,7 +411,8 @@ function startSession() {
 
 function nextBlock() {
   state.blockNumber++;
-  if (state.blockNumber > state.blocksPerSession) { endSession(); return; }
+  // A new block starts only if it can finish within the chosen time (the first block always runs).
+  if (state.blockNumber > 1 && elapsedMs() + blockEstimateMs() > limitMs()) { endSession(); return; }
   state.sequence = generateSequence(state.nLevel, state.targetsPerBlock);
   state.currentIndex = 0; state.scoredCount = 0; state.blockScore = 0; state.blockCorrectRejections = 0; state.blockTargetsSeen = 0;
   updateStats(); updateRuleInfo();
@@ -532,6 +545,7 @@ function endBlock() {
 
 function endSession() {
   state.isRunning = false;
+  clearInterval(state.clockTimer);
   document.body.classList.remove('session-active');
   clearAllTimers();
   state.pendingNext = null;
@@ -558,10 +572,12 @@ function togglePause() {
   state.isPaused = !state.isPaused;
   if (state.isPaused) {
     clearAllTimers();
+    if (state.segStart) { state.activeMs += Date.now() - state.segStart; state.segStart = null; }
     els.stimulus.classList.remove('active'); hideResponseVisual(); stopSpeech(); els.pauseBtn.textContent = 'Resume';
     MB.pause();
   } else {
     els.pauseBtn.textContent = 'Pause';
+    state.segStart = Date.now();
     MB.resume();
     if (state.pendingNext === 'block') { state.pendingNext = null; nextBlock(); }
     else { state.pendingNext = null; presentNext(); }
@@ -572,6 +588,7 @@ function togglePause() {
 function quitToMenu() {
   const wasRunning = state.isRunning;
   state.isRunning = false; state.isPaused = false;
+  clearInterval(state.clockTimer);
   document.body.classList.remove('session-active');
   clearAllTimers();
   state.pendingNext = null;
@@ -634,7 +651,7 @@ els.responseVisualSelect.addEventListener('change', (e) => {
   saveSettings();
 });
 els.responseImageURL.addEventListener('input', (e) => { state.responseImageURL = e.target.value.trim(); saveSettings(); });
-els.blocksPerSession.addEventListener('input', (e) => { state.blocksPerSession = parseInt(e.target.value, 10); els.blocksValue.textContent = state.blocksPerSession; saveSettings(); });
+els.sessionMinutes.addEventListener('input', (e) => { state.sessionMinutes = parseInt(e.target.value, 10); els.minutesValue.textContent = `${state.sessionMinutes} min`; saveSettings(); });
 els.feedbackToggleSetting.addEventListener('click', () => {
   state.feedbackEnabled = !state.feedbackEnabled;
   setSwitch(els.feedbackToggleSetting, state.feedbackEnabled);
@@ -713,12 +730,12 @@ els.gameArea.addEventListener('pointerdown', (e) => {
 
 els.resetStudyBtn.addEventListener('click', () => {
   const ok = confirm('Reset all settings to the standard study settings?\n\n'
-    + '• N-back level: 1 (where the study began)\n• 20 blocks per session, 6 targets per block\n'
+    + '• N-back level: 1 (where the study began)\n• 30-minute sessions, 6 targets per block\n'
     + '• Stimulus 500 ms, response symbol 2,500 ms\n• Fixation cross, feedback and sound on\n'
     + '• Only Days active, visual\n• Keys J · K · S · D\n\nYour progress is kept.');
   if (!ok) return;
   Object.assign(state, {
-    nLevel: 1, stimulusDuration: 500, isiDuration: 2500, blocksPerSession: 20, targetsPerBlock: 6,
+    nLevel: 1, stimulusDuration: 500, isiDuration: 2500, blocksPerSession: 20, targetsPerBlock: 6, sessionMinutes: 30,
     responseVisual: 'cross', responseImageURL: '', feedbackEnabled: true, activeModes: ['days'],
     modePresentation: { days: 'visual', months: 'visual', alphabet: 'visual', shapes: 'visual' },
     modeKeys: { days: 'j', months: 'k', alphabet: 's', shapes: 'd' },

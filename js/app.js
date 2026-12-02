@@ -6,7 +6,7 @@ import { TRAINERS, byId } from './registry.js';
 import { trailHTML, layoutTrails } from './trail.js';
 import { fmtMinutes, fmtClock, fmtTime, fmtDate, esc, clamp, dayKey, parseDay } from './util.js';
 
-const VERSION = '1.0 · stage 1';
+const VERSION = '1.1 · stage 1';
 const app = document.getElementById('app');
 
 // ---------- icons (inline, stroke) ----------
