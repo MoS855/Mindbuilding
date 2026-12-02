@@ -10,7 +10,7 @@ export function trailHTML(opts) {
   return `<div class="trail" data-trail='${esc(JSON.stringify(opts))}'>
     <svg viewBox="0 0 346 250" role="img" aria-label="${esc(opts.ariaLabel || 'Trail')}">
       <path class="trail-base" d="${D}" />
-      <path class="trail-done" d="${D}" />
+      <path class="trail-done" d="${D}" style="visibility:hidden" />
     </svg>
   </div>`;
 }
@@ -40,6 +40,7 @@ export function layoutTrails(root = document) {
 
     done.style.strokeDasharray = `${len} ${len}`;
     done.style.strokeDashoffset = String(len * (1 - youF));
+    done.style.visibility = 'visible';
 
     const b = at(0);
     svg.appendChild(el('circle', { cx: b.x, cy: b.y, r: 7, class: youF > 0 ? 'dot-done' : 'dot-todo' }));

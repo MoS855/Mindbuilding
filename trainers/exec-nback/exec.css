@@ -10,7 +10,14 @@ body { min-height: 100vh; min-height: 100dvh; }
 /* modes */
 .modes { display: flex; flex-direction: column; gap: 8px; }
 .mode-item { border: 1px solid var(--line); border-radius: 14px; padding: 10px; background: var(--bg); display: flex; flex-direction: column; gap: 10px; }
-.mode-item:not(.active) { opacity: .6; }
+.mode-item:not(.active) { opacity: .55; }
+.mode-toggle > span:nth-child(2) { flex: 1; }
+.onoff { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; flex: none; }
+.mode-item.active .onoff { background: var(--accent); color: var(--accent-ink); }
+.mode-item.active .onoff::after { content: 'On'; }
+.mode-item:not(.active) .onoff { background: var(--card-2); color: var(--muted); }
+.mode-item:not(.active) .onoff::after { content: 'Off'; }
+.mode-item:not(.active) .mode-controls { display: none; }
 .mode-toggle { display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 4px; text-align: left; width: 100%; min-height: 44px; }
 .mode-toggle b { display: block; font-size: 14px; }
 .mode-toggle small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }

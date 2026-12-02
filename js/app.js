@@ -6,7 +6,7 @@ import { TRAINERS, byId } from './registry.js';
 import { trailHTML, layoutTrails } from './trail.js';
 import { fmtMinutes, fmtClock, fmtTime, fmtDate, esc, clamp, dayKey, parseDay } from './util.js';
 
-const VERSION = '1.1 · stage 1';
+const VERSION = '1.2 · stage 1';
 const app = document.getElementById('app');
 
 // ---------- icons (inline, stroke) ----------
@@ -371,8 +371,9 @@ function render() {
   const user = supa.getUser();
   const r = currentRoute();
   if (r.name !== 'play' && playCleanup) { playCleanup(); playCleanup = null; }
-  if (!supa.isConfigured() || !user) { app.innerHTML = viewLogin(loginMode, loginMsg); bindLogin(); return; }
+  if (!supa.isConfigured() || !user) { lastHtml = ''; app.innerHTML = viewLogin(loginMode, loginMsg); bindLogin(); return; }
   if (r.name === 'play') {
+    lastHtml = '';
     if (!playCleanup && !playOpening) { playOpening = true; viewPlay(r.arg).finally(() => { playOpening = false; }); }
     return;
   }
@@ -380,11 +381,15 @@ function render() {
     path: viewPath, train: viewTrain, t: () => viewTrainer(r.arg), progress: viewProgress,
     timeline: viewTimeline, settings: viewSettings, credits: viewCredits,
   };
-  app.innerHTML = (views[r.name] || viewNotFound)();
+  const html = (views[r.name] || viewNotFound)();
+  if (html === lastHtml && app.querySelector('.screen, .login')) return; // nothing changed: leave the screen alone
+  lastHtml = html;
+  app.innerHTML = html;
   layoutTrails(app);
   if (r.name === 'settings') bindSettings();
 }
 
+let lastHtml = '';
 let loginMode = 'signin';
 let loginMsg = '';
 

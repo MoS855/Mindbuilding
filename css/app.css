@@ -50,7 +50,7 @@ h1, h2, h3 { font-family: var(--head); margin: 0; }
 .eyebrow { font-size: 11px; letter-spacing: 2px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
 .big-title { font-family: var(--head); font-size: 24px; font-weight: 700; line-height: 1.15; margin-top: 6px; }
 .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 12px; }
-.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 4px; transition: width .4s ease; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
 .bar.thin { height: 6px; margin-top: 10px; }
 .bar-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--muted); gap: 8px; }
 .bar-meta b { color: var(--text); font-weight: 600; }
@@ -64,7 +64,7 @@ button.stat-card:hover { border-color: var(--line-2); }
 .trail { margin: 14px auto 0; max-width: 440px; }
 .trail svg { width: 100%; height: auto; display: block; overflow: visible; }
 .trail-base { fill: none; stroke: var(--line-2); stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; }
-.trail-done { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset .8s ease; }
+.trail-done { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
 .dot-done { fill: var(--accent); }
 .dot-todo { fill: var(--bg); stroke: #4A5466; stroke-width: 2; }
 .dot-summit { fill: var(--bg); stroke: #4A5466; stroke-width: 2; }

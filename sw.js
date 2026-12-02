@@ -1,6 +1,6 @@
 // Offline support. The app's own files are fetched fresh when online and
 // served from this cache when offline. Supabase calls are never cached.
-const CACHE = 'mindbuilding-v2';
+const CACHE = 'mindbuilding-v3';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/config.js', 'js/supa.js', 'js/store.js', 'js/tracker.js', 'js/trail.js', 'js/registry.js', 'js/util.js', 'js/bridge.js',
