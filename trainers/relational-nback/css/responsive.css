@@ -1,0 +1,170 @@
+/* A coarse pointer means there is no hardware keyboard behind it, so the key caps
+   are dead weight — and the room they take is better spent on the target itself.
+   46px is the smallest square a fingertip hits reliably. */
+@media (pointer: coarse) {
+  .rbtn { min-height: 46px; padding: 11px 9px; }
+  .rbtn .kbd { display: none; }
+  /* No hover state to lose, so the key can travel a little further on a tap. */
+  .rbtn:active, .rbtn.down { transform: translateY(3px); }
+}
+
+@media (max-width: 700px) {
+  /* Sized the other way round from desktop: pick the footprint the phone can give
+     the stage, then divide by --stage-k for the lattice. 32vmin was reading off the
+     375px WIDTH of a portrait phone, so the cube came out at 120px — a quarter of
+     the screen. Width is what binds here; the vh term only steps in on a short
+     viewport, to keep the response deck reachable without scrolling. */
+  :root {
+    /* svh, not dvh: the dynamic viewport height changes every time the address bar
+       slides, and the cube is sized from this. On dvh a scroll gesture resized the
+       box, which forced a rebuild mid-block — restarting the spin and wiping the
+       stimulus off the screen. svh is the height with the chrome shown and does not
+       move. */
+    /* The dock now carries a second row (the run controls) under the answer keys,
+       so the stage gives back the height that row needs rather than pushing the deck
+       off the bottom of a phone. */
+    --stage-budget: min(96vw, 50vh);
+    /* Nothing clamps the size. There was a ceiling here — `96vw / --stage-k`,
+       the stage's whole footprint, gizmo margin and all — and on a portrait
+       phone the budget IS 96vw, so the ceiling and the budget were the same
+       number and every step of the slider above 100% landed on it with nothing
+       to show for it. Asked for outright: the slider says what the cube is, up
+       to 400%, and past the width of the screen the lattice runs off the edges
+       rather than stopping. */
+    --cube-size: calc(var(--stage-budget) / var(--stage-k) * var(--cube-scale));
+  }
+
+
+  /* Wider keys AND wider gutters. 40px keys 5px apart are narrower than the
+     fingertip aiming at them, so the neighbour of the intended answer was easy to
+     hit — and a neighbour is always the opposite direction on the same axis. */
+  .deck { padding: 0 6px; gap: 8px; }
+  .deck-group { padding: 7px 6px 8px; }
+  .deck-group .btns { gap: 7px; flex-wrap: wrap; justify-content: center; }
+  .rbtn { min-width: 52px; padding: 10px 6px; font-size: 15px; }
+  .rbtn .glyph { font-size: 17px; }
+
+  /* The HUD becomes a wrapping header strip. As a 210px floating column it sat on
+     top of the cube on anything narrower than a tablet. */
+  .hud {
+    top: 8px; right: 8px; left: 96px; min-width: 0; font-size: 11px;
+    display: flex; flex-wrap: wrap; justify-content: flex-end;
+    align-items: baseline; column-gap: 11px; row-gap: 2px;
+  }
+  .hud .mode-name { font-size: 12.5px; }
+  .hud .row { gap: 5px; }
+  .hud .load b { font-size: 14px; }
+  .speed-wrap { width: 100%; margin: 3px 0 0; }
+  .hud .next { width: 100%; max-width: none; font-size: 10px; line-height: 1.4; }
+  /* Mid-block the phone needs the pixels for the cube; the hint is only actionable
+     between blocks anyway. */
+  body.running .hud .next { display: none; }
+
+  .top-left { top: 8px; left: 8px; gap: 6px; }
+  /* Icons only on a phone: the HUD strip starts right after them. */
+  .settings-btn, .discord-btn { padding: 7px 9px; font-size: 12px; }
+  .top-left .btn-label { display: none; }
+  .scene { padding: 78px 4px 12px; }
+  .dock { gap: 9px; }
+  .controls { padding: 5px; }
+  .controls button { padding: 10px 18px; }
+  .glyph-legend { bottom: 8px; left: 8px; font-size: 10px; }
+}
+
+/* dvh so the address bar sliding in cannot push the deck off the bottom. Kept
+   behind @supports: a custom property holding an unknown unit fails at
+   computed-value time, which would leave --cube-size with no value at all. */
+@supports (height: 1svh) {
+  @media (max-width: 700px) { :root { --stage-budget: min(96vw, 50svh); } }
+}
+
+/* ---------- The compass pad (see deck.js) ----------
+   Drawn wherever the root carries `keys-pad`, which appearance.js sets from the
+   Answer keys setting: on Auto that is a coarse pointer at any size, or a
+   phone-width window (a finger, not a width, is the reason for it, but a narrow
+   window gets the phone's layout in everything else in this file too); Pad and
+   Row force one or the other anywhere. The flat directions sit where they point,
+   the corners between them press both, and the third axis is a pair beside the
+   pad, above over below.
+   Fixed columns rather than shares of the width: a pad stretched across a phone
+   puts N a thumb's reach from S, and the room left over lets a one-key group —
+   Tone =, Colour = — sit beside it instead of starting a row of its own. */
+/* Sixty px a column until the pairs would not fit beside the pad, then narrower,
+   down to 44 — the smallest key a fingertip still lands on. `--pairs` is set by
+   buildDeck; 40px is the deck's, the group's and the borders' share of the width,
+   with the gaps taken off each column. Past the floor the extra pairs wrap. */
+:root.keys-pad .btns.compass {
+  --col: clamp(44px, calc((100vw - 40px) / (3 + var(--pairs, 1)) - 7px), 60px);
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch;
+  gap: 7px;
+}
+:root.keys-pad .btns.compass .pad {
+  display: grid; gap: 7px;
+  grid-template-columns: repeat(3, var(--col));
+  grid-template-areas: "nw n ne" "w hub e" "sw s se";
+}
+/* The empty middle, marked: a pad with a hole in it reads as a missing key, and
+   a pad with a hub reads as directions out from here. */
+:root.keys-pad .btns.compass .pad::after {
+  content: ''; grid-area: hub; place-self: center;
+  width: 9px; height: 9px; transform: rotate(45deg);
+  border: 1px solid var(--border-outer); opacity: .6;
+}
+:root.keys-pad .btns.compass .pair { display: flex; flex-direction: column; gap: 7px; width: var(--col); }
+:root.keys-pad .btns.compass .pair .rbtn { flex: 1; }
+:root.keys-pad .btns.compass .rbtn { min-width: 0; padding-left: 4px; padding-right: 4px; }
+:root.keys-pad .rbtn.corner { display: block; }
+:root.keys-pad .rbtn.corner .glyph { font-size: 15px; letter-spacing: -.02em; }
+/* The extra axes past the first, under the pad's row and centred on it, each
+   still a pair, above over below, at the same column width as the row. */
+:root.keys-pad .btns.compass .tray {
+  display: flex; flex-basis: 100%; justify-content: center; flex-wrap: wrap; gap: 7px;
+}
+:root.keys-pad .btns.compass .tray .pair .rbtn { min-height: 44px; }
+/* The diagonal arrows are drawn smaller than the flat ones in every monospace
+   face tried, so the same size reads as a lesser key. */
+:root.keys-pad .rbtn.corner.arrow .glyph { font-size: 23px; line-height: .8; }
+:root.keys-pad .pad [data-slot="nw"] { grid-area: nw; }
+:root.keys-pad .pad [data-slot="n"] { grid-area: n; }
+:root.keys-pad .pad [data-slot="ne"] { grid-area: ne; }
+:root.keys-pad .pad [data-slot="w"] { grid-area: w; }
+:root.keys-pad .pad [data-slot="e"] { grid-area: e; }
+:root.keys-pad .pad [data-slot="sw"] { grid-area: sw; }
+:root.keys-pad .pad [data-slot="s"] { grid-area: s; }
+:root.keys-pad .pad [data-slot="se"] { grid-area: se; }
+
+/* The pad is three rows where the row was one, so the stage gives the height back.
+   The third term is the viewport less everything that is not the stage: the dock
+   as measured (`--dock-h`, deck.js — two pads under both frames, more groups as
+   streams join), and the scene's header strip, bottom padding and the stage's own
+   margin, 78 + 12 + 6, with a few px to spare. On a short phone the cube shrinks
+   rather than the keys falling off the bottom mid-block; on a tall one this term
+   never binds. The floor is for a deck taller than any phone, where scrolling to
+   the keys beats a cube too small to read. On :root for the reason --stage-k is:
+   --cube-size is read there. */
+@media (max-width: 700px) {
+  :root.deck-compass {
+    --stage-budget: max(36vw, min(96vw, 50vh, 100vh - var(--dock-h, 260px) - 100px));
+  }
+}
+@supports (height: 1svh) {
+  @media (max-width: 700px) {
+    :root.deck-compass {
+      --stage-budget: max(36vw, min(96vw, 50svh, 100svh - var(--dock-h, 260px) - 100px));
+    }
+  }
+}
+
+/* The same allowance off a phone. The pad can be forced on a wide screen now
+   (Answer keys: Pad, or the switch), and with every extra axis its tray makes
+   the dock tall enough to push Start below the bottom of a laptop's window. The
+   desktop size stays what it was until the dock actually needs the room: the
+   third term only binds when the viewport less the dock — and the scene's 54 +
+   18 of padding, the dock's gap and the stage's margin, 100 in all — is shorter
+   than the stage. The floor is the phone's, for the same reason. */
+@media (min-width: 701px) {
+  :root.keys-pad.deck-compass {
+    --cube-size: calc(max(120px, min(34vmin, 240px,
+                     (100vh - var(--dock-h, 260px) - 100px) / var(--stage-k))) * var(--cube-scale));
+  }
+}

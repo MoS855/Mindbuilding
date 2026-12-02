@@ -28,6 +28,9 @@
 
   window.MB = {
     inApp: inApp,
+    // For trainers that work in short rounds: everything until you leave the
+    // trainer is one session, and the clock runs only while a round is on.
+    sitting: function () { send({ type: 'mb:sitting' }); },
     start: function () { send({ type: 'mb:start' }); },
     pause: function () { send({ type: 'mb:pause' }); },
     resume: function () { send({ type: 'mb:resume' }); },

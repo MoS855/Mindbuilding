@@ -1,0 +1,23 @@
+/* Mindbuilding's look ("The Ascent") over Relational N-back.
+   Colours come from the Ascent theme in js/appearance.js; this file sets the
+   type and the shapes. The task, its timing and its scoring are untouched. */
+:root { --radius: 12px; }
+
+body {
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, .settings-title h2, #hudMode, .report h2, .milestone-banner .t {
+  font-family: 'Space Grotesk', Inter, system-ui, sans-serif;
+}
+button, select, input { font-family: inherit; touch-action: manipulation; }
+
+/* The app has its own community links; keep the trainer's screen clean */
+.top-left .discord-btn { display: none !important; }
+
+/* Rounded cards and controls, like the rest of Mindbuilding (the cube itself stays square) */
+.settings, .modal-box, .hud, .prog-summary, .setting-group, .deck button, .controls button,
+.settings-btn, .mode-toggle, .mode-toggle button, select, input[type=text], input[type=number] {
+  border-radius: var(--radius);
+}

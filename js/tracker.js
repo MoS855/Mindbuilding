@@ -1,8 +1,8 @@
 // Times your training. A trainer running inside the app tells the shell when a
 // session starts, pauses, resumes and ends; the shell counts only the time the
 // session is running and the app is on screen, then records it.
-import { uuid, dayKey, deviceLabel, readJSON, writeJSON } from './util.js?v=2.0';
-import * as store from './store.js?v=2.0';
+import { uuid, dayKey, deviceLabel, readJSON, writeJSON } from './util.js?v=3.0';
+import * as store from './store.js?v=3.0';
 
 const ACTIVE_KEY = 'mb.active';
 const MIN_SECONDS = 30; // shorter sessions (accidental taps) are not recorded
@@ -11,6 +11,7 @@ const DEVICE = deviceLabel();
 let active = null;   // the session in progress
 let frameWin = null; // the trainer's window we accept messages from
 let currentTrainer = null;
+let sittingMode = false; // the open trainer works in rounds (see bridge.js)
 const tickListeners = new Set();
 export const onTick = (fn) => { tickListeners.add(fn); return () => tickListeners.delete(fn); };
 
@@ -81,7 +82,11 @@ window.addEventListener('message', (e) => {
   const m = e.data || {};
   if (typeof m.type !== 'string' || !m.type.startsWith('mb:')) return;
   switch (m.type) {
-    case 'mb:start': start(currentTrainer); break;
+    case 'mb:sitting': sittingMode = true; break;
+    case 'mb:start':
+      if (active && active.sitting && active.trainer === currentTrainer) { active.pausedByTrainer = false; resumeClock(); }
+      else { start(currentTrainer); if (sittingMode) active.sitting = true; }
+      break;
     case 'mb:pause': if (active) { active.pausedByTrainer = true; pauseClock(); checkpoint(); } break;
     case 'mb:resume': if (active) { active.pausedByTrainer = false; resumeClock(); } break;
     case 'mb:level': if (active && m.level != null) { active.level = m.level; checkpoint(); } break;
@@ -108,12 +113,14 @@ setInterval(() => {
 // Called when a trainer's page is shown / left.
 export function attach(trainerId, win) {
   currentTrainer = trainerId;
+  sittingMode = false;
   frameWin = win;
   store.setOpenTrainer(trainerId);
 }
 
 export function detach() {
-  if (active) finish({ completed: false });
+  if (active) finish({ completed: !!active.sitting }); // a sitting ends normally when you leave
+  sittingMode = false;
   const t = currentTrainer;
   currentTrainer = null;
   frameWin = null;
@@ -122,6 +129,7 @@ export function detach() {
 }
 
 export const isActive = () => !!active;
+export const isRunning = () => !!(active && active.runningSince);
 export const activeSeconds = seconds;
 
 // If the app was closed in the middle of a session, keep the time it ran.

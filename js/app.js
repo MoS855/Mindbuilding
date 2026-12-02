@@ -1,12 +1,12 @@
 // Mindbuilding shell: screens, navigation, login and settings.
-import * as supa from './supa.js?v=2.0';
-import * as store from './store.js?v=2.0';
-import * as tracker from './tracker.js?v=2.0';
-import { TRAINERS, byId } from './registry.js?v=2.0';
-import { trailHTML, layoutTrails } from './trail.js?v=2.0';
-import { fmtMinutes, fmtClock, fmtTime, fmtDate, esc, clamp, dayKey, parseDay } from './util.js?v=2.0';
+import * as supa from './supa.js?v=3.0';
+import * as store from './store.js?v=3.0';
+import * as tracker from './tracker.js?v=3.0';
+import { TRAINERS, byId } from './registry.js?v=3.0';
+import { trailHTML, layoutTrails } from './trail.js?v=3.0';
+import { fmtMinutes, fmtClock, fmtTime, fmtDate, esc, clamp, dayKey, parseDay } from './util.js?v=3.0';
 
-const VERSION = '2.0 · stage 2';
+const VERSION = '3.0 · stage 3';
 const app = document.getElementById('app');
 
 // ---------- icons (inline, stroke) ----------
@@ -293,6 +293,7 @@ function viewCredits() {
       <p><b>Executive N-back</b> — rules, timing and adaptive protocol from <a href="https://abu-exec-nback.vercel.app/" target="_blank" rel="noopener">Executive N-Back</a>.</p>
       <p><b>CCT</b> — Cognitive Control Training by scottshadow56, as adapted in the <a href="https://github.com/gagafutzi/mindbuild" target="_blank" rel="noopener">mindbuild</a> collection.</p>
       <p><b>aPOSNER</b> — by Gagafutzi, from the <a href="https://github.com/gagafutzi/mindbuild" target="_blank" rel="noopener">mindbuild</a> collection.</p>
+      <p><b>Relational N-back</b> — by Gagafutzi, from the <a href="https://github.com/gagafutzi/mindbuild" target="_blank" rel="noopener">mindbuild</a> collection (<a href="https://gagafutzi.github.io/relationalNback---intuitive-progression/" target="_blank" rel="noopener">original</a>).</p>
       <p><b>Semantic LTMR</b> — by Turpenstein (<a href="https://posner.pages.dev/" target="_blank" rel="noopener">posner.pages.dev</a>).</p>
       <p style="margin-bottom:0">More credits are added as each trainer joins the app.</p>
     </div>
@@ -358,7 +359,7 @@ async function viewPlay(id) {
     const lb = document.getElementById('live-label');
     if (!el) return;
     el.textContent = fmtClock(store.todaySeconds(t.id));
-    lb.innerHTML = tracker.isActive() ? '<span class="play-live"></span>training' : 'today here';
+    lb.innerHTML = tracker.isRunning() ? '<span class="play-live"></span>training' : tracker.isActive() ? 'paused' : 'today here';
   };
   const off = tracker.onTick(tick);
   playId = t.id;
