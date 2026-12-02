@@ -642,24 +642,24 @@ function formatDuration(ms) {
 }
 
 // ============ SETTINGS EVENTS ============
-els.nLevel.addEventListener('input', (e) => { state.nLevel = parseInt(e.target.value, 10); els.nValue.textContent = `${state.nLevel}-back`; updateRuleInfo(); saveSettings(); });
-els.stimulusDuration.addEventListener('input', (e) => { state.stimulusDuration = parseInt(e.target.value, 10); els.durationValue.textContent = `${state.stimulusDuration} ms`; saveSettings(); });
-els.isiDuration.addEventListener('input', (e) => { state.isiDuration = parseInt(e.target.value, 10); els.isiValue.textContent = `${state.isiDuration} ms`; saveSettings(); });
-els.responseVisualSelect.addEventListener('change', (e) => {
+els.nLevel?.addEventListener('input', (e) => { state.nLevel = parseInt(e.target.value, 10); els.nValue.textContent = `${state.nLevel}-back`; updateRuleInfo(); saveSettings(); });
+els.stimulusDuration?.addEventListener('input', (e) => { state.stimulusDuration = parseInt(e.target.value, 10); els.durationValue.textContent = `${state.stimulusDuration} ms`; saveSettings(); });
+els.isiDuration?.addEventListener('input', (e) => { state.isiDuration = parseInt(e.target.value, 10); els.isiValue.textContent = `${state.isiDuration} ms`; saveSettings(); });
+els.responseVisualSelect?.addEventListener('change', (e) => {
   state.responseVisual = e.target.value;
   els.responseImageURL.style.display = state.responseVisual === 'custom' ? 'block' : 'none';
   saveSettings();
 });
-els.responseImageURL.addEventListener('input', (e) => { state.responseImageURL = e.target.value.trim(); saveSettings(); });
-els.sessionMinutes.addEventListener('input', (e) => { state.sessionMinutes = parseInt(e.target.value, 10); els.minutesValue.textContent = `${state.sessionMinutes} min`; saveSettings(); });
-els.feedbackToggleSetting.addEventListener('click', () => {
+els.responseImageURL?.addEventListener('input', (e) => { state.responseImageURL = e.target.value.trim(); saveSettings(); });
+els.sessionMinutes?.addEventListener('input', (e) => { state.sessionMinutes = parseInt(e.target.value, 10); els.minutesValue.textContent = `${state.sessionMinutes} min`; saveSettings(); });
+els.feedbackToggleSetting?.addEventListener('click', () => {
   state.feedbackEnabled = !state.feedbackEnabled;
   setSwitch(els.feedbackToggleSetting, state.feedbackEnabled);
   els.soundSettingGroup.style.opacity = state.feedbackEnabled ? '1' : '0.4';
   els.soundSettingGroup.style.pointerEvents = state.feedbackEnabled ? 'auto' : 'none';
   saveSettings();
 });
-els.soundToggleSetting.addEventListener('click', () => { audio.enabled = !audio.enabled; setSwitch(els.soundToggleSetting, audio.enabled); saveSettings(); });
+els.soundToggleSetting?.addEventListener('click', () => { audio.enabled = !audio.enabled; setSwitch(els.soundToggleSetting, audio.enabled); saveSettings(); });
 
 document.querySelectorAll('.mode-item').forEach((item) => {
   item.querySelector('.mode-toggle').addEventListener('click', () => {
@@ -728,7 +728,7 @@ els.gameArea.addEventListener('pointerdown', (e) => {
   if (state.responded && !already) flashKeyPress(state.currentMode);
 });
 
-els.resetStudyBtn.addEventListener('click', () => {
+els.resetStudyBtn?.addEventListener('click', () => {
   const ok = confirm('Reset all settings to the standard study settings?\n\n'
     + '• N-back level: 1 (where the study began)\n• 30-minute sessions, 6 targets per block\n'
     + '• Stimulus 500 ms, response symbol 2,500 ms\n• Fixation cross, feedback and sound on\n'
@@ -747,18 +747,18 @@ els.resetStudyBtn.addEventListener('click', () => {
   setTimeout(() => { els.resetStudyBtn.textContent = 'Reset to study settings'; }, 1500);
 });
 
-els.clearDataBtn.addEventListener('click', () => {
+els.clearDataBtn?.addEventListener('click', () => {
   const ok = confirm('Clear this trainer\'s stats and history?\n\nThis deletes the block-score chart and session history shown here. Your settings, your Mindbuilding time and your levels in the app are kept.');
   if (!ok) return;
   telemetry.clearAll();
   refreshTelemetry();
 });
 
-els.startBtn.addEventListener('click', startSession);
-els.pauseBtn.addEventListener('click', togglePause);
-els.quitBtn.addEventListener('click', quitToMenu);
-els.restartBtn.addEventListener('click', startSession);
-els.menuBtn.addEventListener('click', quitToMenu);
+els.startBtn?.addEventListener('click', startSession);
+els.pauseBtn?.addEventListener('click', togglePause);
+els.quitBtn?.addEventListener('click', quitToMenu);
+els.restartBtn?.addEventListener('click', startSession);
+els.menuBtn?.addEventListener('click', quitToMenu);
 
 // ============ INIT ============
 loadSettings();

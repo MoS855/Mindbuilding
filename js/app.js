@@ -1,12 +1,12 @@
 // Mindbuilding shell: screens, navigation, login and settings.
-import * as supa from './supa.js';
-import * as store from './store.js';
-import * as tracker from './tracker.js';
-import { TRAINERS, byId } from './registry.js';
-import { trailHTML, layoutTrails } from './trail.js';
-import { fmtMinutes, fmtClock, fmtTime, fmtDate, esc, clamp, dayKey, parseDay } from './util.js';
+import * as supa from './supa.js?v=1.3';
+import * as store from './store.js?v=1.3';
+import * as tracker from './tracker.js?v=1.3';
+import { TRAINERS, byId } from './registry.js?v=1.3';
+import { trailHTML, layoutTrails } from './trail.js?v=1.3';
+import { fmtMinutes, fmtClock, fmtTime, fmtDate, esc, clamp, dayKey, parseDay } from './util.js?v=1.3';
 
-const VERSION = '1.2 · stage 1';
+const VERSION = '1.3 · stage 1';
 const app = document.getElementById('app');
 
 // ---------- icons (inline, stroke) ----------

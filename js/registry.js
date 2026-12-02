@@ -14,7 +14,7 @@ export const TRAINERS = [
     name: 'Executive N-back',
     short: 'Exec N-back',
     blurb: 'Press when the item is the one that comes right after the item N steps back.',
-    url: 'trainers/exec-nback/index.html',
+    url: 'trainers/exec-nback/index.html?v=1.3',
     ready: true,
     keys: ['mb.exec.settings', 'mb.exec.telemetry'],
     prefixes: [],
