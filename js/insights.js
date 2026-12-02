@@ -134,8 +134,14 @@ export function projection() {
   const since = Math.round((parseDay(today) - parseDay(daysWithTraining[0])) / 86400000) + 1;
   const span = Math.min(28, Math.max(7, since));
   let recent = 0;
-  for (let i = 0; i < Math.min(28, since); i++) recent += mins[addDays(today, -i)] || 0;
+  let activeInWindow = 0;
+  for (let i = 0; i < Math.min(28, since); i++) {
+    const m = mins[addDays(today, -i)] || 0;
+    recent += m;
+    if (m > 0) activeInWindow++;
+  }
   out.pace = recent / span;
+  out.activeInWindow = activeInWindow;
   out.paceSpanDays = Math.min(28, since);
   const camp = s.camps.filter((c) => c > 0 && c < s.summitHours && c * 60 > total).sort((a, b) => a - b)[0];
   if (camp) out.nextCamp = { hours: camp, date: eta(camp * 60 - total, out.pace), remaining: camp * 60 - total };

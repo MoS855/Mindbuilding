@@ -227,13 +227,19 @@ function paceCard() {
     return `<section class="card"><div class="eyebrow">Your pace</div><div class="big-title">No recent training</div>
       <p class="note">Train on a few days and your pace here will show when you reach your next camp and the summit.</p>${goalLine}</section>`;
   }
+  if (p.activeInWindow < 3) {
+    return `<section class="card"><div class="eyebrow">Your pace</div><div class="big-title">Building your pace</div>
+      <p class="note">After 3 days of training in the last 4 weeks, this shows when your pace reaches the next camp and the summit. ${p.activeInWindow} so far.</p>${goalLine}</section>`;
+  }
+  // Far-off dates say more about a quiet month than about you.
+  const when = (day) => (day && parseDay(day) - new Date() < 3 * 365 * 86400000 ? `around ${esc(longDay(day))}` : 'over 3 years at this pace');
   const span = p.paceSpanDays >= 28 ? 'last 4 weeks' : p.paceSpanDays >= 7 ? `last ${p.paceSpanDays} days` : 'first week';
   return `<section class="card">
     <div class="eyebrow">Your pace · ${span}</div>
-    <div class="big-title">${fmtMinutes(p.pace)} <span class="unit">a day</span></div>
+    <div class="big-title">${p.pace < 1 ? 'Under 1 min' : fmtMinutes(p.pace)} <span class="unit">a day</span></div>
     <div class="pace-rows">
-      ${p.nextCamp ? `<div class="pace-row"><span>Next camp · ${p.nextCamp.hours} h<small>${fmtMinutes(p.nextCamp.remaining)} to go</small></span><b>around ${esc(longDay(p.nextCamp.date))}</b></div>` : ''}
-      <div class="pace-row"><span>Summit · ${s.summitHours} h<small>${fmtMinutes(p.summit - p.total)} to go</small></span><b>around ${esc(longDay(p.summitDate))}</b></div>
+      ${p.nextCamp ? `<div class="pace-row"><span>Next camp · ${p.nextCamp.hours} h<small>${fmtMinutes(p.nextCamp.remaining)} to go</small></span><b>${when(p.nextCamp.date)}</b></div>` : ''}
+      <div class="pace-row"><span>Summit · ${s.summitHours} h<small>${fmtMinutes(p.summit - p.total)} to go</small></span><b>${when(p.summitDate)}</b></div>
     </div>
     ${goalLine}
   </section>`;
