@@ -1,6 +1,6 @@
 // Offline support. The app's own files are fetched fresh when online and
 // served from this cache when offline. Supabase calls are never cached.
-const CACHE = 'mindbuilding-v3';
+const CACHE = 'mindbuilding-v4';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/config.js', 'js/supa.js', 'js/store.js', 'js/tracker.js', 'js/trail.js', 'js/registry.js', 'js/util.js', 'js/bridge.js',
@@ -40,8 +40,10 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return; // Supabase and anything else: straight to the network
 
   // App files: network first, cache as fallback.
+  // cache: 'no-cache' makes the browser check GitHub for a newer file every time,
+  // instead of reusing its own copy for up to 10 minutes after an update.
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' })
       .then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
         return res;
