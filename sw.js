@@ -1,7 +1,8 @@
 // Offline support. The app's own files are fetched fresh when online and
 // served from this cache when offline. Supabase calls are never cached.
-const CACHE = 'mindbuilding-v8';
+const CACHE = 'mindbuilding-v9';
 const SHELL = [
+  '404.html',
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/config.js', 'js/supa.js', 'js/store.js', 'js/tracker.js', 'js/trail.js', 'js/registry.js', 'js/util.js', 'js/bridge.js',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
@@ -105,6 +106,9 @@ self.addEventListener('fetch', (e) => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
         return res;
       })
-      .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match('index.html'))),
+      .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit
+        // Offline reload of a Syllogimous screen (…/syllogimous/Start): its own page, not the app shell.
+        || (url.pathname.includes('/trainers/syllogimous/') ? caches.match('trainers/syllogimous/index.html') : null)
+        || caches.match('index.html'))),
   );
 });

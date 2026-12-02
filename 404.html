@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mindbuilding</title>
+<script>
+  // Syllogimous names its screens in the address (…/syllogimous/Start). Those
+  // pages don't exist as files, so if it reloads itself (after importing or
+  // resetting its data) GitHub Pages lands here: send it back to its own page.
+  (function () {
+    var m = location.pathname.match(/^(.*\/trainers\/syllogimous\/)/);
+    if (m) location.replace(m[1] + 'index.html');
+  })();
+</script>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0E1116; color: #E9ECF1;
+         font: 15px/1.5 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  a { color: #E8A33D; }
+</style>
+</head>
+<body>
+  <p>This page doesn't exist. <a href="/Mindbuilding/">Back to Mindbuilding</a></p>
+</body>
+</html>
