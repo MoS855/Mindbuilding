@@ -1,0 +1,51 @@
+// Offline support. The app's own files are fetched fresh when online and
+// served from this cache when offline. Supabase calls are never cached.
+const CACHE = 'mindbuilding-v1';
+const SHELL = [
+  './', 'index.html', 'manifest.webmanifest', 'css/app.css',
+  'js/app.js', 'js/config.js', 'js/supa.js', 'js/store.js', 'js/tracker.js', 'js/trail.js', 'js/registry.js', 'js/util.js', 'js/bridge.js',
+  'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'trainers/exec-nback/index.html', 'trainers/exec-nback/exec.css', 'trainers/exec-nback/exec.js',
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // Fonts: cache first (they never change).
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    e.respondWith(caches.open(CACHE).then(async (c) => {
+      const hit = await c.match(req);
+      if (hit) return hit;
+      const res = await fetch(req);
+      c.put(req, res.clone());
+      return res;
+    }));
+    return;
+  }
+
+  if (url.origin !== self.location.origin) return; // Supabase and anything else: straight to the network
+
+  // App files: network first, cache as fallback.
+  e.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+        return res;
+      })
+      .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match('index.html'))),
+  );
+});
